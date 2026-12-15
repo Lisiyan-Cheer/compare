@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>第一卷细纲 · 15章按章盲测台</title>
+  <style>
+    :root {
+      --bg: #F6F7F9;
+      --surface: #FFFFFF;
+      --surface-2: #EEF1F6;
+      --ink: #151821;
+      --muted: #5E6675;
+      --border: #E1E5EE;
+      --accent: #1D4ED8;
+      --accent-soft: rgba(29, 78, 216, 0.10);
+      --bad-bg: rgba(225, 29, 72, 0.11);
+      --bad-border: #E11D48;
+      --good-bg: rgba(5, 150, 105, 0.11);
+      --good-border: #059669;
+      --font-size: 17px;
+    }
+    html.dark {
+      --bg: #0F1116;
+      --surface: #171A22;
+      --surface-2: #212632;
+      --ink: #E6E8EE;
+      --muted: #939AA9;
+      --border: #282E3D;
+      --accent: #60A5FA;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+      --bad-bg: rgba(244, 63, 94, 0.18);
+      --bad-border: #FB7185;
+      --good-bg: rgba(16, 185, 129, 0.18);
+      --good-border: #34D399;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      overflow: hidden;
+    }
+    .app { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+    .topbar {
+      flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 8px;
+      display: flex; flex-direction: column; gap: 8px; z-index: 20;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 2px; flex-shrink: 0; }
+    .seg button {
+      border: 0; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 600;
+      padding: 5px 8px; border-radius: 7px; cursor: pointer; white-space: nowrap;
+    }
+    .seg button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .icon-actions { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none; }
+    .icon-actions::-webkit-scrollbar { display: none; }
+    .ghost-btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 12.5px; font-weight: 500; padding: 5px 8px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    .primary-btn {
+      border: 1px solid var(--accent); background: var(--accent); color: #FFF;
+      font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+    }
+    html.dark .primary-btn { color: #0F1116; }
+    .scene-strip { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 1px; }
+    .scene-strip::-webkit-scrollbar { display: none; }
+    .scene-tab {
+      border: 0; background: var(--surface-2); color: var(--muted); font-size: 13px; font-weight: 500;
+      padding: 6px 11px; border-radius: 8px; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .scene-tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    .carousel {
+      display: flex; height: 100%; width: 100%; overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+    }
+    .carousel::-webkit-scrollbar { display: none; }
+    .slide {
+      flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always;
+      overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 16px 110px;
+    }
+    .slide-inner { max-width: 66ch; margin: 0 auto; }
+    .doc-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .doc-title { font-size: 16px; font-weight: 700; margin: 0; }
+    .doc-meta { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .warn-short { color: var(--bad-border); font-weight: 600; }
+
+    .para {
+      font-size: var(--font-size); line-height: 1.75; margin: 0 0 11px; padding: 6px 8px;
+      border-radius: 8px; border-left: 3px solid transparent; cursor: pointer;
+    }
+    .para.ch-head {
+      font-weight: 700; color: var(--accent); background: var(--accent-soft);
+      margin-top: 10px; margin-bottom: 12px;
+    }
+    .para:active { background: var(--surface-2); }
+    .para.bad { background: var(--bad-bg); border-left-color: var(--bad-border); }
+    .para.good { background: var(--good-bg); border-left-color: var(--good-border); }
+    .para.selected { outline: 2px solid var(--accent); }
+    .para-note { display: block; font-size: 12.5px; line-height: 1.4; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+    .rate-box {
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .rate-label { font-size: 13px; color: var(--muted); }
+
+    .pk-scroll { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 12px 100px; }
+    .pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 1100px; margin: 0 auto; }
+    .pk-grid.stacked { grid-template-columns: 1fr; max-width: 66ch; }
+    .pk-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-width: 0; }
+    .pk-col .para { font-size: calc(var(--font-size) - 1.5px); padding: 4px 6px; margin-bottom: 9px; }
+
+    .bottombar {
+      flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--border);
+      padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); z-index: 20;
+    }
+    .pill-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .ver-pill {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      font-size: 14px; font-weight: 600; padding: 7px 13px; border-radius: 9px;
+      cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .ver-pill.active { background: var(--accent); border-color: var(--accent); color: #FFF; }
+    html.dark .ver-pill.active { color: #0F1116; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .dot.love { background: #10B981; }
+    .dot.meh { background: #F59E0B; }
+    .dot.nope { background: #EF4444; }
+
+    .para-sheet {
+      position: fixed; left: 10px; right: 10px; bottom: calc(env(safe-area-inset-bottom, 0px) + 62px);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.22); padding: 10px 12px; z-index: 40;
+      display: none; flex-direction: column; gap: 8px; max-width: 540px; margin: 0 auto;
+    }
+    .para-sheet.open { display: flex; }
+    .sheet-btns { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .tag-btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-size: 12.5px; font-weight: 600; padding: 6px 9px; border-radius: 8px; cursor: pointer;
+    }
+    .tag-btn.bad-active { background: var(--bad-border); border-color: var(--bad-border); color: #FFF; }
+    .tag-btn.good-active { background: var(--good-border); border-color: var(--good-border); color: #FFF; }
+    .note-input {
+      width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+      border-radius: 8px; padding: 7px 10px; font-size: 14px; outline: none; font-family: inherit;
+    }
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.52); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border-radius: 14px; padding: 16px; width: 100%; max-width: 480px;
+      max-height: 86dvh; overflow-y: auto; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    select.clean-sel {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink);
+      font-size: 13px; font-weight: 600; padding: 6px 8px; border-radius: 8px;
+    }
+    .prompt-pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap;
+      max-height: 40dvh; overflow-y: auto; margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="row-between">
+        <div class="seg" id="modeSeg">
+          <button data-mode="scene" class="active">同章横滑</button>
+          <button data-mode="full">整卷通读</button>
+          <button data-mode="pk">双版对照</button>
+        </div>
+        <div class="icon-actions">
+          <button class="ghost-btn" id="promptBtn" style="border-color:var(--accent);color:var(--accent);font-weight:600;">提示词</button>
+          <button class="ghost-btn" id="addBtn" style="font-weight:700;">＋贴样本</button>
+          <button class="ghost-btn" id="revealBtn">显示方案</button>
+          <button class="ghost-btn" id="exportBtn">复制批注</button>
+          <button class="ghost-btn" id="fontBtn">字号</button>
+          <button class="ghost-btn" id="themeBtn">夜间</button>
+        </div>
+      </div>
+
+      <div class="scene-strip" id="sceneBar"></div>
+
+      <div class="row-between" id="pkControls" style="display:none;">
+        <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
+          <select class="clean-sel" id="pkLeft" style="flex:1;"></select>
+          <span style="font-size:12.5px;color:var(--muted);">VS</span>
+          <select class="clean-sel" id="pkRight" style="flex:1;"></select>
+        </div>
+        <div class="seg" id="pkLayoutSeg">
+          <button data-layout="side" class="active">双栏</button>
+          <button data-layout="stack">上下</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage" id="stage"></main>
+
+    <footer class="bottombar" id="bottomBar">
+      <div class="pill-row" id="pillRow"></div>
+    </footer>
+  </div>
+
+  <div class="para-sheet" id="paraSheet">
+    <div class="row-between">
+      <div class="sheet-btns">
+        <button class="tag-btn" id="markBadBtn">导演/总结/AI味</button>
+        <button class="tag-btn" id="markGoodBtn">顺序顺/像正文</button>
+        <button class="tag-btn" id="clearMarkBtn">清除</button>
+      </div>
+      <button class="ghost-btn" id="closeSheetBtn">收起</button>
+    </div>
+    <div class="sheet-btns" id="quickReasons">
+      <button class="ghost-btn" data-kind="bad" data-reason="导演/镜头腔">导演/镜头腔</button>
+      <button class="ghost-btn" data-kind="bad" data-reason="总结/策划词">总结/策划词</button>
+      <button class="ghost-btn" data-kind="bad" data-reason="偷懒缩成梗概">偷懒缩梗概</button>
+      <button class="ghost-btn" data-kind="bad" data-reason="括号上帝批注">括号批注</button>
+      <button class="ghost-btn" data-kind="bad" data-reason="用词不能进正文">用词假</button>
+      <button class="ghost-btn" data-kind="good" data-reason="落地细节好">落地细节好</button>
+      <button class="ghost-btn" data-kind="good" data-reason="台词钩子活">台词钩子活</button>
+    </div>
+    <input class="note-input" id="noteInput" placeholder="随手记两字原因（自动存回电脑+手机本地）…" />
+  </div>
+
+  <div class="modal-mask" id="promptModal">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 style="margin:0;font-size:16px;">一键复制测试提示词（已附总大纲）</h3>
+        <button class="ghost-btn" onclick="document.getElementById('promptModal').classList.remove('open')">关闭</button>
+      </div>
+      <div class="seg" id="promptTabSeg" style="width:100%;overflow-x:auto;"></div>
+      <pre class="prompt-pre" id="promptPreview"></pre>
+      <div class="row-between">
+        <button class="ghost-btn" id="copyInstOnlyBtn">仅复制指令部分</button>
+        <button class="primary-btn" id="copyFullPromptBtn">一键复制完整提示词（含大纲）</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="addModal">
+    <div class="modal-box">
+      <h3 style="margin:0;font-size:16px;">粘贴网页跑出的 15 章细纲样本</h3>
+      <input class="note-input" id="newCode" placeholder="盲测代号（如 A / B / C，同代号会覆盖更新）" />
+      <input class="note-input" id="newLabel" placeholder="真实方案备注（如 Neon Low+提示词1，盲测时自动隐藏）" />
+      <textarea class="note-input" id="newText" rows="8" placeholder="把模型输出的整卷 15 章细纲直接全选粘贴到这里，自动按第1章～第15章切分对齐…"></textarea>
+      <div class="row-between">
+        <button class="ghost-btn" onclick="document.getElementById('addModal').classList.remove('open')">取消</button>
+        <button class="primary-btn" id="saveNewBtn">加入盲测对比</button>
+      </div>
+    </div>
+  </div>
+
+  <script>window.__STATIC_DATA__ = {"sceneNames": ["第1章", "第2章", "第3章", "第4章", "第5章", "第6章", "第7章", "第8章", "第9章", "第10章", "第11章", "第12章", "第13章", "第14章", "第15章"], "items": [{"id": "ORIG", "code": "原版", "model": "一年前基准细纲 (含导演词/6-10章蒙太奇)", "title": "《大宋：只教宰相》第一卷细纲", "charCount": 9760, "sceneCharCounts": [849, 1180, 1329, 987, 1223, 84, 52, 61, 54, 177, 697, 516, 804, 619, 1006], "paragraphs": [{"idx": 0, "text": "【原稿合并标题】【第一卷：山穷水尽】（第1-20章，约5万字）", "isHead": false}, {"idx": 1, "text": "第1章：债主临门", "isHead": true}, {"idx": 2, "text": "**【开场】**", "isHead": false}, {"idx": 3, "text": "- 润州城外三里，一座破败书院", "isHead": false}, {"idx": 4, "text": "- 镜头从远处的繁华润州城，摇到近处的破院墙", "isHead": false}, {"idx": 5, "text": "- 院中，江临坐在石桌前，看着账本发愁", "isHead": false}, {"idx": 6, "text": "**【穿越者独白】**", "isHead": false}, {"idx": 7, "text": "- 内心OS：\"三天了，我江临居然穿越成了一个破产院长\"", "isHead": false}, {"idx": 8, "text": "- 翻看账本：欠债500贯，三日期限已到", "isHead": false}, {"idx": 9, "text": "- 原主记忆涌入：书院三年前还风光，院长（原主父亲）病逝后就衰败了", "isHead": false}, {"idx": 10, "text": "**【债主上门】**", "isHead": false}, {"idx": 11, "text": "- 院门被拍得震天响", "isHead": false}, {"idx": 12, "text": "- 王胖子（债主）带着五个打手进来：\"江山长，三日期限到了！\"", "isHead": false}, {"idx": 13, "text": "- 江临起身：\"王掌柜，能否再宽限几日……\"", "isHead": false}, {"idx": 14, "text": "- 王胖子冷笑：\"宽限？你这破庙一个月收不到一个学生，拿什么还钱？\"", "isHead": false}, {"idx": 15, "text": "**【撕破脸】**", "isHead": false}, {"idx": 16, "text": "- 王胖子打量破败的书院：\"后天午时之前，要么还钱，要么我拆院抵债！\"", "isHead": false}, {"idx": 17, "text": "- 打手们敲门框、踢石凳，示威", "isHead": false}, {"idx": 18, "text": "- 江临脸色铁青，但说不出话（确实没钱）", "isHead": false}, {"idx": 19, "text": "- 王胖子冷哼一声，带人离开", "isHead": false}, {"idx": 20, "text": "**【雪上加霜】**", "isHead": false}, {"idx": 21, "text": "- 债主刚走，院门外传来笑声", "isHead": false}, {"idx": 22, "text": "- 一群锦衣少年路过（文昌书院的学生）", "isHead": false}, {"idx": 23, "text": "- 为首的王公子（王家嫡子）停下：\"咦，这破庙还没关门？\"", "isHead": false}, {"idx": 24, "text": "- 随从：\"听说后天就要被拆了，哈哈哈\"", "isHead": false}, {"idx": 25, "text": "- 王公子看向江临：\"江山长，我爹说了，书院若拆，他可以出钱买下这块地。你看……识趣点？\"", "isHead": false}, {"idx": 26, "text": "**【对比镜头】**", "isHead": false}, {"idx": 27, "text": "- 王公子扬长而去，留下一阵嘲笑", "isHead": false}, {"idx": 28, "text": "- 江临站在破败院门口，望向远处的润州城", "isHead": false}, {"idx": 29, "text": "- 远景：文昌书院飞檐斗拱，门口车马如龙，学生进进出出", "isHead": false}, {"idx": 30, "text": "- 近景：自己的书院墙壁开裂，匾额歪斜，院中杂草丛生", "isHead": false}, {"idx": 31, "text": "**【转折】**", "isHead": false}, {"idx": 32, "text": "- 江临正绝望，身后传来声音：\"先生\"", "isHead": false}, {"idx": 33, "text": "- 回头，三个少年站在院中", "isHead": false}, {"idx": 34, "text": "- 为首的少年十六七岁，目光坚定：\"先生，我们不会走的\"", "isHead": false}, {"idx": 35, "text": "**【结尾钩子】**", "isHead": false}, {"idx": 36, "text": "- 江临一愣：\"你们……\"", "isHead": false}, {"idx": 37, "text": "- 少年拱手：\"学生苏轼，还有舍弟苏辙，以及曾巩兄，我们商量过了——\"", "isHead": false}, {"idx": 38, "text": "- \"先生若不嫌弃，学生愿与书院共存亡\"", "isHead": false}, {"idx": 39, "text": "- 镜头定格在四人对视", "isHead": false}, {"idx": 40, "text": "**【重点语句】**", "isHead": false}, {"idx": 41, "text": "- \"三年前，这座书院还是润州有名的学府。如今？连狗都不愿进来了\"（债主嘲讽）", "isHead": false}, {"idx": 42, "text": "- \"五百贯……原主你可真会给我留烂摊子\"（江临内心OS）", "isHead": false}, {"idx": 43, "text": "- \"先生若不嫌弃，学生愿与书院共存亡\"（苏轼）", "isHead": false}, {"idx": 44, "text": "第2章：收徒", "isHead": true}, {"idx": 45, "text": "**【开场】**", "isHead": false}, {"idx": 46, "text": "- 书院讲堂内，夕阳从破窗照进", "isHead": false}, {"idx": 47, "text": "- 四人围桌而坐", "isHead": false}, {"idx": 48, "text": "- 江临打量三个少年：\"你们为何不走？其他学生都跑光了\"", "isHead": false}, {"idx": 49, "text": "**【学生表态】**", "isHead": false}, {"idx": 50, "text": "- 苏轼：\"学生来书院三个月，虽书院破败，但听先生讲学，句句在理\"", "isHead": false}, {"idx": 51, "text": "- 曾巩：\"这几日见先生虽遇困境，却不慌不忙，此乃大才之相\"", "isHead": false}, {"idx": 52, "text": "- 苏辙：\"兄长说先生是奇人，学生便信兄长\"", "isHead": false}, {"idx": 53, "text": "- 江临苦笑：\"我现在连你们的束脩都发不出来\"", "isHead": false}, {"idx": 54, "text": "**【学生身份】**", "isHead": false}, {"idx": 55, "text": "- 苏轼介绍：眉山人，随父亲苏洵来江南游学，暂住润州", "isHead": false}, {"idx": 56, "text": "- 还有弟弟苏辙，小他两岁", "isHead": false}, {"idx": 57, "text": "- 曾巩介绍：建昌军南丰人，来江南拜访亲戚，顺道求学", "isHead": false}, {"idx": 58, "text": "- 江临听着，脑中闪过历史记忆：\"苏轼？曾巩？这名字……\"", "isHead": false}, {"idx": 59, "text": "- 内心OS：\"卧槽，我收了三个未来的大神？！\"", "isHead": false}, {"idx": 60, "text": "**【苏轼发难】**", "isHead": false}, {"idx": 61, "text": "- 苏轼突然问：\"先生，学生有一惑，憋了三个月了\"", "isHead": false}, {"idx": 62, "text": "- \"世人读书，或为功名，或为稻粱谋。但先生您既已是山长，家境也算小康，为何还要夜夜秉烛至深夜？\"", "isHead": false}, {"idx": 63, "text": "- \"您读书，到底为了什么？\"", "isHead": false}, {"idx": 64, "text": "- 曾巩和苏辙也看过来——这问题他们也想问", "isHead": false}, {"idx": 65, "text": "**【金手指触发】**", "isHead": false}, {"idx": 66, "text": "- 江临一愣，这问题他也不知道怎么答", "isHead": false}, {"idx": 67, "text": "- 就在此时，脑海中突然响起声音：【系统正在激活……】", "isHead": false}, {"idx": 68, "text": "- 【检测到历史名人苏轼、苏辙、曾巩，触发收徒任务】", "isHead": false}, {"idx": 69, "text": "- 【万卷书库已激活】", "isHead": false}, {"idx": 70, "text": "- 一行字浮现在脑海：北宋大儒张载的名言", "isHead": false}, {"idx": 71, "text": "**【名言装逼】**", "isHead": false}, {"idx": 72, "text": "- 江临不自觉地说出口：", "isHead": false}, {"idx": 73, "text": "- \"为天地立心，为生民立命\"", "isHead": false}, {"idx": 74, "text": "- \"为往圣继绝学，为万世开太平\"", "isHead": false}, {"idx": 75, "text": "- 说完自己都愣了：\"我怎么会说这个？\"", "isHead": false}, {"idx": 76, "text": "- 但三个少年已经震撼得站起来", "isHead": false}, {"idx": 77, "text": "**【学生跪拜】**", "isHead": false}, {"idx": 78, "text": "- 苏轼率先跪下：\"先生此言，字字千钧！学生苏轼，愿终身追随先生！\"", "isHead": false}, {"idx": 79, "text": "- 曾巩跟着跪下：\"此乃圣人之言！学生曾巩，今日起认先生为师！\"", "isHead": false}, {"idx": 80, "text": "- 苏辙也跪下：\"学生苏辙，拜见恩师！\"", "isHead": false}, {"idx": 81, "text": "- 三人同时磕头：\"请先生受学生一拜！\"", "isHead": false}, {"idx": 82, "text": "**【江临懵逼】**", "isHead": false}, {"idx": 83, "text": "- 江临赶紧扶起他们：\"诸位快快请起……\"", "isHead": false}, {"idx": 84, "text": "- 内心OS：\"这就拜师了？我特么就引用了一句名言啊！\"", "isHead": false}, {"idx": 85, "text": "- 系统提示：【收徒成功，奖励：知识检索功能开启】", "isHead": false}, {"idx": 86, "text": "- 江临心中一喜：\"金手指来了！\"", "isHead": false}, {"idx": 87, "text": "**【立flag】**", "isHead": false}, {"idx": 88, "text": "- 苏轼：\"只是先生，书院若三日后被债主拆了……\"", "isHead": false}, {"idx": 89, "text": "- 江临沉默片刻，突然站起身，看向三人：", "isHead": false}, {"idx": 90, "text": "- \"你们可信我？\"", "isHead": false}, {"idx": 91, "text": "- 三人：\"学生自然信先生！\"", "isHead": false}, {"idx": 92, "text": "- 江临：\"那好。我有一计，可保书院不倒，还能让那些看不起我们的人全部闭嘴\"", "isHead": false}, {"idx": 93, "text": "**【军令状】**", "isHead": false}, {"idx": 94, "text": "- 曾巩：\"请先生明示！\"", "isHead": false}, {"idx": 95, "text": "- 江临：\"三个月后，县试。你们三人若拿不到前三，我亲手关闭书院\"", "isHead": false}, {"idx": 96, "text": "- \"但若拿到了——我要让全润州都知道，我们这个'破庙'，才是真正的第一学府\"", "isHead": false}, {"idx": 97, "text": "- 三人震撼，随即齐声：\"学生遵命！\"", "isHead": false}, {"idx": 98, "text": "**【结尾】**", "isHead": false}, {"idx": 99, "text": "- 夜幕降临，讲堂内灯火通明", "isHead": false}, {"idx": 100, "text": "- 江临拿出纸笔：\"从今夜起，我教你们真正的科举之道\"", "isHead": false}, {"idx": 101, "text": "- 三个少年正襟危坐，眼中充满期待", "isHead": false}, {"idx": 102, "text": "**【重点语句】**", "isHead": false}, {"idx": 103, "text": "- \"为天地立心，为生民立命，为往圣继绝学，为万世开太平\"（张载名言）", "isHead": false}, {"idx": 104, "text": "- \"我要让全润州都知道，我们这个'破庙'，才是真正的第一学府\"（江临立flag）", "isHead": false}, {"idx": 105, "text": "第3章：设赌约", "isHead": true}, {"idx": 106, "text": "**【开场】**", "isHead": false}, {"idx": 107, "text": "- 次日清晨，江临早起", "isHead": false}, {"idx": 108, "text": "- 在院中演练前世学的太极拳（活动身体+展示穿越者身份）", "isHead": false}, {"idx": 109, "text": "- 三个学生也起来了，见先生在练\"奇怪的拳法\"，好奇围观", "isHead": false}, {"idx": 110, "text": "**【日常互动】**", "isHead": false}, {"idx": 111, "text": "- 早饭后，江临召集三人", "isHead": false}, {"idx": 112, "text": "- \"你们的底子如何？之前考过科举吗？\"", "isHead": false}, {"idx": 113, "text": "- 苏轼：\"学生曾参加过眉山县试，未中\"", "isHead": false}, {"idx": 114, "text": "- 曾巩：\"学生在家乡考过一次，也未中\"", "isHead": false}, {"idx": 115, "text": "- 苏辙：\"学生年纪小，还没考过\"", "isHead": false}, {"idx": 116, "text": "- 江临点头：\"三个月时间，够了\"", "isHead": false}, {"idx": 117, "text": "**【测试】**", "isHead": false}, {"idx": 118, "text": "- 江临出题测试三人水平", "isHead": false}, {"idx": 119, "text": "- 题目：以\"春\"为题，作诗一首", "isHead": false}, {"idx": 120, "text": "- 三人当场写，江临看完：", "isHead": false}, {"idx": 121, "text": "- 苏轼的诗灵动但稍显稚嫩（毕竟才16岁）", "isHead": false}, {"idx": 122, "text": "- 曾巩的诗工整但缺少神采", "isHead": false}, {"idx": 123, "text": "- 苏辙的诗中规中矩", "isHead": false}, {"idx": 124, "text": "- 江临评价：\"有基础，但离考场拿第一还差得远\"", "isHead": false}, {"idx": 125, "text": "**【王家人上门】**", "isHead": false}, {"idx": 126, "text": "- 正说着，院门外来人", "isHead": false}, {"idx": 127, "text": "- 是王胖子的儿子，带着几个人，送来\"拆迁通知\"", "isHead": false}, {"idx": 128, "text": "- 冷笑：\"江山长，我爹说了，后天午时若还不上钱，直接拆院。对了，我们王家已经找好工匠了\"", "isHead": false}, {"idx": 129, "text": "- 还在院墙上用炭笔画了个大大的\"拆\"字", "isHead": false}, {"idx": 130, "text": "**【江临反击】**", "isHead": false}, {"idx": 131, "text": "- 江临突然问：\"你们王家是开文昌书院的吧？\"", "isHead": false}, {"idx": 132, "text": "- 王家人得意：\"正是！我们文昌书院去年县试前十占了八个，润州第一！\"", "isHead": false}, {"idx": 133, "text": "- 江临：\"那好。我跟你们打个赌\"", "isHead": false}, {"idx": 134, "text": "- 王家人一愣：\"什么赌？\"", "isHead": false}, {"idx": 135, "text": "**【立赌约】**", "isHead": false}, {"idx": 136, "text": "- 江临：\"三个月后县试，我的三个学生，包揽前三。你们王家的学生，一个都进不了前十\"", "isHead": false}, {"idx": 137, "text": "- 王家人大笑：\"你疯了？就凭你这破庙的三个学生？\"", "isHead": false}, {"idx": 138, "text": "- 江临：\"敢不敢赌？\"", "isHead": false}, {"idx": 139, "text": "- 王家人：\"赌就赌！若你输了呢？\"", "isHead": false}, {"idx": 140, "text": "- 江临：\"若我输了，书院归你们王家，我净身出户\"", "isHead": false}, {"idx": 141, "text": "- 王家人：\"那我们若输了呢？\"", "isHead": false}, {"idx": 142, "text": "- 江临：\"你们文昌书院改名'江氏书院分号'，如何？\"", "isHead": false}, {"idx": 143, "text": "**【赌约传开】**", "isHead": false}, {"idx": 144, "text": "- 王家人一愣，随即冷笑：\"好！我回去禀报家父！\"", "isHead": false}, {"idx": 145, "text": "- 转身离开，边走边说：\"你等着给我们王家送书院吧！\"", "isHead": false}, {"idx": 146, "text": "- 院门外，已经围了不少看热闹的百姓", "isHead": false}, {"idx": 147, "text": "- 听到赌约，纷纷议论：", "isHead": false}, {"idx": 148, "text": "- \"这江山长疯了吧？\"", "isHead": false}, {"idx": 149, "text": "- \"文昌书院去年八个前十，他三个学生包揽前三？\"", "isHead": false}, {"idx": 150, "text": "- \"我看是债逼疯了\"", "isHead": false}, {"idx": 151, "text": "**【学生担忧】**", "isHead": false}, {"idx": 152, "text": "- 王家人走后，苏轼：\"先生，这赌约会不会太……\"", "isHead": false}, {"idx": 153, "text": "- 曾巩：\"三个月时间，包揽前三，压力太大了\"", "isHead": false}, {"idx": 154, "text": "- 苏辙：\"兄长，我怕给先生丢脸……\"", "isHead": false}, {"idx": 155, "text": "**【江临安抚】**", "isHead": false}, {"idx": 156, "text": "- 江临笑了：\"怕什么？我既然敢立这个赌约，就有把握\"", "isHead": false}, {"idx": 157, "text": "- \"你们只需要听我的，按我教的方法学。三个月后，让全润州人都闭嘴\"", "isHead": false}, {"idx": 158, "text": "- 三人对视，最终点头：\"学生遵命！\"", "isHead": false}, {"idx": 159, "text": "**【下午，王家回应】**", "isHead": false}, {"idx": 160, "text": "- 王家大公子王世昌亲自来", "isHead": false}, {"idx": 161, "text": "- 带着\"赌约契书\"，已经写好，还请了保人（润州当地士绅）", "isHead": false}, {"idx": 162, "text": "- 江临看完，签字画押", "isHead": false}, {"idx": 163, "text": "- 王世昌冷笑：\"江山长，三个月后，这书院就是我王家的了\"", "isHead": false}, {"idx": 164, "text": "- 江临：\"三个月后见分晓\"", "isHead": false}, {"idx": 165, "text": "**【全城轰动】**", "isHead": false}, {"idx": 166, "text": "- 赌约当天就传遍润州", "isHead": false}, {"idx": 167, "text": "- 茶馆里、酒楼中，所有人都在讨论", "isHead": false}, {"idx": 168, "text": "- 九成以上的人认为江临必输", "isHead": false}, {"idx": 169, "text": "- 甚至有赌坊开盘：江临赢，赔率1:50", "isHead": false}, {"idx": 170, "text": "**【结尾】**", "isHead": false}, {"idx": 171, "text": "- 夜晚，书院讲堂", "isHead": false}, {"idx": 172, "text": "- 江临关上院门，看着三个学生：", "isHead": false}, {"idx": 173, "text": "- \"从今夜起，闭门特训。三个月内，除了考试，不许出书院一步\"", "isHead": false}, {"idx": 174, "text": "- \"我要教你们的，是这个时代从未有过的'科举速成法'\"", "isHead": false}, {"idx": 175, "text": "- 三人听到\"速成法\"，眼睛都亮了", "isHead": false}, {"idx": 176, "text": "**【重点语句】**", "isHead": false}, {"idx": 177, "text": "- \"三个月后县试，我的学生包揽前三，你们王家一个进不了前十\"（江临立赌约）", "isHead": false}, {"idx": 178, "text": "- \"这江山长是不是债逼疯了？\"（路人议论）", "isHead": false}, {"idx": 179, "text": "- \"我要教你们的，是这个时代从未有过的科举速成法\"（江临）", "isHead": false}, {"idx": 180, "text": "第4章：八股速成", "isHead": true}, {"idx": 181, "text": "**【开场】**", "isHead": false}, {"idx": 182, "text": "- 赌约第二日，清晨", "isHead": false}, {"idx": 183, "text": "- 江临让三个学生把之前学的文章都拿出来看", "isHead": false}, {"idx": 184, "text": "- 翻看后摇头：\"你们学的这些，都是死记硬背\"", "isHead": false}, {"idx": 185, "text": "**【推翻传统】**", "isHead": false}, {"idx": 186, "text": "- 苏轼不解：\"先生，科举不就是要背经典、学前人文章吗？\"", "isHead": false}, {"idx": 187, "text": "- 江临：\"错！科举考的不是你背了多少书，而是你能不能写出考官想看的文章\"", "isHead": false}, {"idx": 188, "text": "- 曾巩：\"考官想看的文章？\"", "isHead": false}, {"idx": 189, "text": "- 江临：\"对。考官是人，人就有喜好。你写文章，得先研究考官想要什么\"", "isHead": false}, {"idx": 190, "text": "**【金手指启动】**", "isHead": false}, {"idx": 191, "text": "- 江临默念：【万卷书库，检索：北宋科举制度+考官偏好】", "isHead": false}, {"idx": 192, "text": "- 脑海中瞬间浮现大量资料：", "isHead": false}, {"idx": 193, "text": "- 欧阳修喜欢什么文风", "isHead": false}, {"idx": 194, "text": "- 历年考题的规律", "isHead": false}, {"idx": 195, "text": "- 高分文章的特点", "isHead": false}, {"idx": 196, "text": "- 江临心中一喜：\"这金手指太牛了！\"", "isHead": false}, {"idx": 197, "text": "**【八股文模板】**", "isHead": false}, {"idx": 198, "text": "- 江临拿出纸，开始写：\"科举文章，有固定套路\"", "isHead": false}, {"idx": 199, "text": "- 画出结构图：", "isHead": false}, {"idx": 200, "text": "- 破题（一句话点明主题）", "isHead": false}, {"idx": 201, "text": "- 承题（展开破题）", "isHead": false}, {"idx": 202, "text": "- 起讲（引出论述）", "isHead": false}, {"idx": 203, "text": "- 入手（正式论述）", "isHead": false}, {"idx": 204, "text": "- 起股、中股、后股、束股（四个对仗段落）", "isHead": false}, {"idx": 205, "text": "- 大结（总结升华）", "isHead": false}, {"idx": 206, "text": "- 三人看得目瞪口呆：\"还能这样？\"", "isHead": false}, {"idx": 207, "text": "**【实战演练】**", "isHead": false}, {"idx": 208, "text": "- 江临出题：\"以'仁'为题，现在开始写\"", "isHead": false}, {"idx": 209, "text": "- 三人动笔，写了一个时辰", "isHead": false}, {"idx": 210, "text": "- 江临看完，点评：", "isHead": false}, {"idx": 211, "text": "- 苏轼：\"你的文章有灵气，但太散了，考官看不到重点\"", "isHead": false}, {"idx": 212, "text": "- 曾巩：\"你太工整了，像在背书，没有自己的见解\"", "isHead": false}, {"idx": 213, "text": "- 苏辙：\"你还是想太多，科举就八股，别怕重复\"", "isHead": false}, {"idx": 214, "text": "**【示范】**", "isHead": false}, {"idx": 215, "text": "- 江临：\"我来写一篇，你们看\"", "isHead": false}, {"idx": 216, "text": "- 当场写了一篇标准八股文", "isHead": false}, {"idx": 217, "text": "- 三人传阅，震惊：", "isHead": false}, {"idx": 218, "text": "- \"先生这篇文章，看似平淡，但每一句都扣题！\"", "isHead": false}, {"idx": 219, "text": "- \"而且对仗工整，读起来朗朗上口\"", "isHead": false}, {"idx": 220, "text": "- \"这要是拿到考场，必中！\"", "isHead": false}, {"idx": 221, "text": "**【密集训练】**", "isHead": false}, {"idx": 222, "text": "- 接下来的场景用蒙太奇快速展示：", "isHead": false}, {"idx": 223, "text": "- 白天：江临出题，三人写，江临批改", "isHead": false}, {"idx": 224, "text": "- 晚上：江临讲解，三人记笔记", "isHead": false}, {"idx": 225, "text": "- 深夜：三人挑灯夜读，江临在一旁指导", "isHead": false}, {"idx": 226, "text": "- 早晨：继续训练", "isHead": false}, {"idx": 227, "text": "**【进步神速】**", "isHead": false}, {"idx": 228, "text": "- 十天后，江临再出题测试", "isHead": false}, {"idx": 229, "text": "- 三人的文章已经脱胎换骨：", "isHead": false}, {"idx": 230, "text": "- 苏轼：灵动中带着章法", "isHead": false}, {"idx": 231, "text": "- 曾巩：工整中有了见解", "isHead": false}, {"idx": 232, "text": "- 苏辙：稳重中显出锋芒", "isHead": false}, {"idx": 233, "text": "- 江临满意点头：\"不错，但还不够\"", "isHead": false}, {"idx": 234, "text": "**【结尾】**", "isHead": false}, {"idx": 235, "text": "- 夜晚，苏轼问：\"先生，我们这样学，真能包揽前三？\"", "isHead": false}, {"idx": 236, "text": "- 江临：\"包揽前三是最低目标。我要的是——你们拿到前三时，文章要惊艳到考官想立刻见你们\"", "isHead": false}, {"idx": 237, "text": "- 三人：\"！！！\"", "isHead": false}, {"idx": 238, "text": "**【重点语句】**", "isHead": false}, {"idx": 239, "text": "- \"科举考的不是你背了多少书，而是你能不能写出考官想看的文章\"（江临）", "isHead": false}, {"idx": 240, "text": "- \"你们学的这些，都是死记硬背，考场上没用\"（江临否定传统）", "isHead": false}, {"idx": 241, "text": "- \"我要的是，你们的文章要惊艳到考官想立刻见你们\"（江临定高标准）", "isHead": false}, {"idx": 242, "text": "第5章：诗词降维", "isHead": true}, {"idx": 243, "text": "**【开场】**", "isHead": false}, {"idx": 244, "text": "- 训练第二十天", "isHead": false}, {"idx": 245, "text": "- 江临测试三人八股文，已经非常满意", "isHead": false}, {"idx": 246, "text": "- \"文章这关过了。但科举还有一项——诗词\"", "isHead": false}, {"idx": 247, "text": "**【现状】**", "isHead": false}, {"idx": 248, "text": "- 苏轼：\"先生，学生自幼学诗，应该……\"", "isHead": false}, {"idx": 249, "text": "- 江临打断：\"拿你最好的诗来\"", "isHead": false}, {"idx": 250, "text": "- 苏轼拿出自己最满意的一首，关于春天的七律", "isHead": false}, {"idx": 251, "text": "- 江临看完：\"还行，但不够惊艳\"", "isHead": false}, {"idx": 252, "text": "- 苏轼脸红：他这首诗曾被家乡人夸过", "isHead": false}, {"idx": 253, "text": "**【理论课】**", "isHead": false}, {"idx": 254, "text": "- 江临：\"诗词有三个境界\"", "isHead": false}, {"idx": 255, "text": "- \"第一境界：辞藻华丽，堆砌典故——这是匠人\"", "isHead": false}, {"idx": 256, "text": "- \"第二境界：情景交融，意境深远——这是诗人\"", "isHead": false}, {"idx": 257, "text": "- \"第三境界：一句话能流传千古，成为经典——这是诗圣\"", "isHead": false}, {"idx": 258, "text": "- 三人听得入神", "isHead": false}, {"idx": 259, "text": "**【金手指全开】**", "isHead": false}, {"idx": 260, "text": "- 江临默念：【万卷书库，检索：宋词巅峰之作】", "isHead": false}, {"idx": 261, "text": "- 脑海中浮现：苏轼、辛弃疾、李清照等人的传世名作", "isHead": false}, {"idx": 262, "text": "- 江临心中一动：\"我这是要当'文抄公'了？算了，为了装逼，认了！\"", "isHead": false}, {"idx": 263, "text": "**【第一次震撼】**", "isHead": false}, {"idx": 264, "text": "- 江临：\"我给你们示范一首词\"", "isHead": false}, {"idx": 265, "text": "- 提笔，写下《水调歌头·明月几时有》", "isHead": false}, {"idx": 266, "text": "- \"明月几时有？把酒问青天……\"", "isHead": false}, {"idx": 267, "text": "- \"但愿人长久，千里共婵娟\"", "isHead": false}, {"idx": 268, "text": "- 三人看完，集体失声", "isHead": false}, {"idx": 269, "text": "**【学生反应】**", "isHead": false}, {"idx": 270, "text": "- 苏轼盯着这首词，手都在抖：\"先生，这……这……\"", "isHead": false}, {"idx": 271, "text": "- 曾巩：\"此词若出，必传千古！\"", "isHead": false}, {"idx": 272, "text": "- 苏辙：\"先生何时作的这首词？为何从未听您提起？\"", "isHead": false}, {"idx": 273, "text": "- 江临（装神秘）：\"我昨夜梦到的。梦中有人告诉我，这是你们未来会写出的诗词\"", "isHead": false}, {"idx": 274, "text": "**【苏轼懵逼】**", "isHead": false}, {"idx": 275, "text": "- 苏轼：\"我……未来会写这首？\"", "isHead": false}, {"idx": 276, "text": "- 江临点头：\"对。你未来会成为一代词宗，这首词就是你的代表作之一\"", "isHead": false}, {"idx": 277, "text": "- 苏轼彻底震撼，跪下：\"先生，您真的能未卜先知？\"", "isHead": false}, {"idx": 278, "text": "- 江临：\"不是未卜先知，是我能'看到'你们的未来。所以我才敢立赌约\"", "isHead": false}, {"idx": 279, "text": "**【连续投喂】**", "isHead": false}, {"idx": 280, "text": "- 接下来几天，江临陆续\"示范\"：", "isHead": false}, {"idx": 281, "text": "- 《念奴娇·赤壁怀古》（苏轼作）", "isHead": false}, {"idx": 282, "text": "- 《江城子·密州出猎》（苏轼作）", "isHead": false}, {"idx": 283, "text": "- 几首曾巩的诗（虽然没有苏轼出名，但也不错）", "isHead": false}, {"idx": 284, "text": "- 每一首都让三人震撼", "isHead": false}, {"idx": 285, "text": "**【教学方法】**", "isHead": false}, {"idx": 286, "text": "- 江临：\"这些诗词，我不要求你们现在写出来\"", "isHead": false}, {"idx": 287, "text": "- \"但我要你们记住这些诗的'气质'——什么叫意境，什么叫千古名句\"", "isHead": false}, {"idx": 288, "text": "- \"县试的时候，你们不用写这么好，但至少要有这个'味道'\"", "isHead": false}, {"idx": 289, "text": "**【密集背诵】**", "isHead": false}, {"idx": 290, "text": "- 三人开始背诵江临\"示范\"的诗词", "isHead": false}, {"idx": 291, "text": "- 边背边领悟", "isHead": false}, {"idx": 292, "text": "- 苏轼悟性最高，已经能模仿着写出类似风格的诗", "isHead": false}, {"idx": 293, "text": "- 曾巩和苏辙稍慢，但也在进步", "isHead": false}, {"idx": 294, "text": "**【外界动静】**", "isHead": false}, {"idx": 295, "text": "- 这段时间，润州城里赌约的热度越来越高", "isHead": false}, {"idx": 296, "text": "- 王家文昌书院放话：\"我们已经请了江南最好的名师，专门针对县试特训\"", "isHead": false}, {"idx": 297, "text": "- 还有人来书院门口看热闹，想看江临的学生什么水平", "isHead": false}, {"idx": 298, "text": "- 但书院大门紧闭，江临根本不让人进", "isHead": false}, {"idx": 299, "text": "**【结尾】**", "isHead": false}, {"idx": 300, "text": "- 第三十天，江临再测试", "isHead": false}, {"idx": 301, "text": "- 苏轼写了一首关于秋天的词", "isHead": false}, {"idx": 302, "text": "- 江临看完，满意点头：\"有我'示范'的三成功力了。县试，够用了\"", "isHead": false}, {"idx": 303, "text": "- 苏轼：\"才三成？\"", "isHead": false}, {"idx": 304, "text": "- 江临：\"三成就能横扫润州县试。等你能写出十成，就能名传天下了\"", "isHead": false}, {"idx": 305, "text": "**【重点语句】**", "isHead": false}, {"idx": 306, "text": "- \"但愿人长久，千里共婵娟\"（《水调歌头》）", "isHead": false}, {"idx": 307, "text": "- \"此词若出，必传千古！\"（曾巩震撼）", "isHead": false}, {"idx": 308, "text": "- \"我能'看到'你们的未来，所以我才敢立赌约\"（江临装神秘）", "isHead": false}, {"idx": 309, "text": "**【用5章篇幅，展示三个月的训练成果】**", "isHead": false}, {"idx": 310, "text": "【原稿合并标题】第6-10章：魔鬼特训（蒙太奇快速推进）", "isHead": false}, {"idx": 311, "text": "第6章：策论特训", "isHead": true}, {"idx": 312, "text": "- 江临教授如何写策论（治国理政的文章）", "isHead": false}, {"idx": 313, "text": "- 用现代政治经济学框架套古代议题", "isHead": false}, {"idx": 314, "text": "- 三人震撼：\"先生的见识，简直通天彻地！\"", "isHead": false}, {"idx": 315, "text": "第7章：模拟考试", "isHead": true}, {"idx": 316, "text": "- 江临搞了三次\"模拟县试\"", "isHead": false}, {"idx": 317, "text": "- 完全按照真实考场流程", "isHead": false}, {"idx": 318, "text": "- 第一次三人都不及格，江临严厉批评", "isHead": false}, {"idx": 319, "text": "- 第三次三人都能拿高分", "isHead": false}, {"idx": 320, "text": "第8章：心态调整", "isHead": true}, {"idx": 321, "text": "- 临考前一周，江临不再教知识", "isHead": false}, {"idx": 322, "text": "- 开始教\"考场心态\"", "isHead": false}, {"idx": 323, "text": "- 苏轼容易紧张，江临教他呼吸法", "isHead": false}, {"idx": 324, "text": "- 曾巩容易多想，江临教他\"只管写，别管结果\"", "isHead": false}, {"idx": 325, "text": "第9章：最后冲刺", "isHead": true}, {"idx": 326, "text": "- 考前三天，江临让三人休息", "isHead": false}, {"idx": 327, "text": "- \"养精蓄锐比临时抱佛脚更重要\"", "isHead": false}, {"idx": 328, "text": "- 但三人不放心，偷偷复习到深夜", "isHead": false}, {"idx": 329, "text": "- 江临发现，笑着摇头", "isHead": false}, {"idx": 330, "text": "第10章：赴考前夜", "isHead": true}, {"idx": 331, "text": "- 考试前一晚", "isHead": false}, {"idx": 332, "text": "- 江临给三人每人一封信：\"明日考场上，若遇到不会的题，打开这封信\"", "isHead": false}, {"idx": 333, "text": "- 三人好奇，但江临不让他们现在看", "isHead": false}, {"idx": 334, "text": "- \"明天你们自然知道\"", "isHead": false}, {"idx": 335, "text": "- 夜深，江临站在院中望月：\"穿越以来第一战，不能输\"", "isHead": false}, {"idx": 336, "text": "**【重点语句】**", "isHead": false}, {"idx": 337, "text": "- \"考场上最大的敌人不是题目，是你自己的紧张\"（江临）", "isHead": false}, {"idx": 338, "text": "- \"养精蓄锐比临时抱佛脚更重要\"（江临）", "isHead": false}, {"idx": 339, "text": "- \"明天，让全润州人看看，什么叫真正的天才\"（江临独白）", "isHead": false}, {"idx": 340, "text": "【原稿合并标题】第11-15章：县试风云", "isHead": false}, {"idx": 341, "text": "第11章：考试日", "isHead": true}, {"idx": 342, "text": "**【开场】**", "isHead": false}, {"idx": 343, "text": "- 考试当天，天刚亮", "isHead": false}, {"idx": 344, "text": "- 润州县学，考场外人山人海", "isHead": false}, {"idx": 345, "text": "- 数百个考生，家人送考，场面热闹", "isHead": false}, {"idx": 346, "text": "**【三人到场】**", "isHead": false}, {"idx": 347, "text": "- 江临带着苏轼三人到达", "isHead": false}, {"idx": 348, "text": "- 周围立刻有人指指点点：", "isHead": false}, {"idx": 349, "text": "- \"那就是江临的学生？\"", "isHead": false}, {"idx": 350, "text": "- \"听说要包揽前三，笑死人了\"", "isHead": false}, {"idx": 351, "text": "- \"等着看笑话吧\"", "isHead": false}, {"idx": 352, "text": "**【王家阵仗】**", "isHead": false}, {"idx": 353, "text": "- 王家文昌书院来了三十个考生", "isHead": false}, {"idx": 354, "text": "- 王世昌亲自送考，阵仗极大", "isHead": false}, {"idx": 355, "text": "- 看到江临，冷笑：\"江山长，准备好交出书院了吗？\"", "isHead": false}, {"idx": 356, "text": "- 江临淡定：\"拭目以待\"", "isHead": false}, {"idx": 357, "text": "**【入场】**", "isHead": false}, {"idx": 358, "text": "- 考生依次入场", "isHead": false}, {"idx": 359, "text": "- 江临在门口对三人说：\"记住，你们是最强的。放轻松，正常发挥就行\"", "isHead": false}, {"idx": 360, "text": "- 三人点头，进入考场", "isHead": false}, {"idx": 361, "text": "**【考试开始】**", "isHead": false}, {"idx": 362, "text": "- 考官宣布考题：", "isHead": false}, {"idx": 363, "text": "- 第一场：经义（解释儒家经典）", "isHead": false}, {"idx": 364, "text": "- 题目是《论语》中的一句话：\"为政以德，譬如北辰，居其所而众星共之\"", "isHead": false}, {"idx": 365, "text": "- 考生们拿到题目，有人愁眉苦脸，有人奋笔疾书", "isHead": false}, {"idx": 366, "text": "**【三人状态】**", "isHead": false}, {"idx": 367, "text": "- 切到苏轼：看到题目，嘴角微笑——这题江临讲过类似的", "isHead": false}, {"idx": 368, "text": "- 切到曾巩：深吸一口气，按照江临教的模板开始写", "isHead": false}, {"idx": 369, "text": "- 切到苏辙：有点紧张，但想起江临的话，稳住了", "isHead": false}, {"idx": 370, "text": "**【写作过程】**", "isHead": false}, {"idx": 371, "text": "- 苏轼笔走龙蛇，思路清晰，按照八股结构展开", "isHead": false}, {"idx": 372, "text": "- 还引用了几个江临教过的经典案例", "isHead": false}, {"idx": 373, "text": "- 曾巩稳扎稳打，逻辑严密", "isHead": false}, {"idx": 374, "text": "- 苏辙稍慢，但也在按部就班地写", "isHead": false}, {"idx": 375, "text": "**【第一场结束】**", "isHead": false}, {"idx": 376, "text": "- 午时，交卷", "isHead": false}, {"idx": 377, "text": "- 考生们走出考场，议论纷纷", "isHead": false}, {"idx": 378, "text": "- 王家学生聚在一起：\"这题不难，咱们发挥都不错\"", "isHead": false}, {"idx": 379, "text": "- 苏轼三人走到江临面前", "isHead": false}, {"idx": 380, "text": "- 江临：\"感觉如何？\"", "isHead": false}, {"idx": 381, "text": "- 苏轼：\"先生教的方法太管用了，这题简直是送分题\"", "isHead": false}, {"idx": 382, "text": "**【结尾】**", "isHead": false}, {"idx": 383, "text": "- 江临：\"第一场只是开胃菜，明天的诗词才是重头戏\"", "isHead": false}, {"idx": 384, "text": "- 众人散去", "isHead": false}, {"idx": 385, "text": "- 镜头切到考官那里，已经开始批阅试卷", "isHead": false}, {"idx": 386, "text": "- 一个考官拿起一份卷子，看了几眼，眼睛一亮：\"这文章……\"", "isHead": false}, {"idx": 387, "text": "第12章：诗词惊艳", "isHead": true}, {"idx": 388, "text": "**【开场】**", "isHead": false}, {"idx": 389, "text": "- 第二天，诗词场", "isHead": false}, {"idx": 390, "text": "- 考官宣布题目：\"以'秋'为题，作诗一首，体裁不限\"", "isHead": false}, {"idx": 391, "text": "**【考生反应】**", "isHead": false}, {"idx": 392, "text": "- 大部分考生开始苦思冥想", "isHead": false}, {"idx": 393, "text": "- \"秋\"这个题目太常见了，反而不好写出新意", "isHead": false}, {"idx": 394, "text": "- 王家学生也在琢磨", "isHead": false}, {"idx": 395, "text": "**【三人下笔】**", "isHead": false}, {"idx": 396, "text": "- 苏轼想起江临\"示范\"过的那些诗，心中有数", "isHead": false}, {"idx": 397, "text": "- 虽然不能直接抄（那是\"未来的自己\"写的），但可以模仿那种意境", "isHead": false}, {"idx": 398, "text": "- 开始写，一气呵成", "isHead": false}, {"idx": 399, "text": "- 曾巩和苏辙也各自动笔", "isHead": false}, {"idx": 400, "text": "**【考官巡视】**", "isHead": false}, {"idx": 401, "text": "- 主考官在考场巡视", "isHead": false}, {"idx": 402, "text": "- 走到苏轼身边，无意间瞥了一眼", "isHead": false}, {"idx": 403, "text": "- 看到前两句，脚步一顿", "isHead": false}, {"idx": 404, "text": "- 再看后面，眼睛越来越亮", "isHead": false}, {"idx": 405, "text": "- 考官心中震撼：\"这少年，了不得！\"", "isHead": false}, {"idx": 406, "text": "**【交卷】**", "isHead": false}, {"idx": 407, "text": "- 三人交卷", "isHead": false}, {"idx": 408, "text": "- 考官拿起苏轼的诗，当场细读", "isHead": false}, {"idx": 409, "text": "- 看完，忍不住赞叹：\"好诗！此子未来必成大器！\"", "isHead": false}, {"idx": 410, "text": "- 旁边考官凑过来看，也是连连点头", "isHead": false}, {"idx": 411, "text": "**【批阅】**", "isHead": false}, {"idx": 412, "text": "- 镜头切到批阅现场", "isHead": false}, {"idx": 413, "text": "- 考官们传阅苏轼、曾巩、苏辙的诗", "isHead": false}, {"idx": 414, "text": "- \"这三人的诗，都是上品\"", "isHead": false}, {"idx": 415, "text": "- \"尤其这个苏轼，简直是天才！\"", "isHead": false}, {"idx": 416, "text": "- \"还有这个曾巩，稳重大气\"", "isHead": false}, {"idx": 417, "text": "- \"苏辙年纪小，但也很有潜力\"", "isHead": false}, {"idx": 418, "text": "**【结尾】**", "isHead": false}, {"idx": 419, "text": "- 主考官问：\"这三人是哪个书院的？\"", "isHead": false}, {"idx": 420, "text": "- 书办查了查：\"回大人，都是城外那个……江氏书院的\"", "isHead": false}, {"idx": 421, "text": "- 考官一愣：\"江氏书院？那个快要倒闭的破书院？\"", "isHead": false}, {"idx": 422, "text": "- 书办：\"正是\"", "isHead": false}, {"idx": 423, "text": "- 考官沉吟：\"看来这个江山长，还真有两把刷子\"", "isHead": false}, {"idx": 424, "text": "第13章：榜前对峙", "isHead": true}, {"idx": 425, "text": "**【开场】**", "isHead": false}, {"idx": 426, "text": "- 放榜日", "isHead": false}, {"idx": 427, "text": "- 润州县学门口，人山人海", "isHead": false}, {"idx": 428, "text": "- 江临带着三个学生站在人群外围，不急不躁", "isHead": false}, {"idx": 429, "text": "**【王家到场】**", "isHead": false}, {"idx": 430, "text": "- 王世昌带着一大票王家学生，气势汹汹", "isHead": false}, {"idx": 431, "text": "- 看到江临，冷笑：\"江山长，一会儿榜出来，你就准备搬家吧\"", "isHead": false}, {"idx": 432, "text": "- 江临淡定：\"王公子这么自信？\"", "isHead": false}, {"idx": 433, "text": "- 王世昌：\"我们文昌书院三十个学生参考，前十至少占五个！你那三个学生……呵呵\"", "isHead": false}, {"idx": 434, "text": "**【放榜】**", "isHead": false}, {"idx": 435, "text": "- 衙役出来，开始张贴榜单", "isHead": false}, {"idx": 436, "text": "- 人群涌上去", "isHead": false}, {"idx": 437, "text": "- 有人大喊：\"出来了！出来了！\"", "isHead": false}, {"idx": 438, "text": "**【众人看榜】**", "isHead": false}, {"idx": 439, "text": "- 第一个看到的人，愣住了", "isHead": false}, {"idx": 440, "text": "- \"第一名……苏轼，江氏书院？\"", "isHead": false}, {"idx": 441, "text": "- 人群炸开", "isHead": false}, {"idx": 442, "text": "- 又有人喊：\"第二名，曾巩，也是江氏书院？！\"", "isHead": false}, {"idx": 443, "text": "- \"第三名，苏辙，还是江氏书院！！！\"", "isHead": false}, {"idx": 444, "text": "**【全场死寂】**", "isHead": false}, {"idx": 445, "text": "- 所有人都震惊了", "isHead": false}, {"idx": 446, "text": "- 包揽前三？真的？", "isHead": false}, {"idx": 447, "text": "- 有人揉眼睛：\"我是不是看错了？\"", "isHead": false}, {"idx": 448, "text": "- 再看一遍，没错", "isHead": false}, {"idx": 449, "text": "**【王家脸色】**", "isHead": false}, {"idx": 450, "text": "- 王世昌脸色铁青，冲上去看榜", "isHead": false}, {"idx": 451, "text": "- 扫了一眼前十：", "isHead": false}, {"idx": 452, "text": "- 第一：苏轼", "isHead": false}, {"idx": 453, "text": "- 第二：曾巩", "isHead": false}, {"idx": 454, "text": "- 第三：苏辙", "isHead": false}, {"idx": 455, "text": "- 第四到第十：全是其他书院的，王家文昌书院一个都没进！", "isHead": false}, {"idx": 456, "text": "- 王世昌往下看，终于在第十一名看到了自己书院的学生", "isHead": false}, {"idx": 457, "text": "- 气得差点吐血", "isHead": false}, {"idx": 458, "text": "**【众人反应】**", "isHead": false}, {"idx": 459, "text": "- 人群哗然：", "isHead": false}, {"idx": 460, "text": "- \"江氏书院真的包揽前三了？\"", "isHead": false}, {"idx": 461, "text": "- \"而且王家一个都没进前十？\"", "isHead": false}, {"idx": 462, "text": "- \"这……这怎么可能？\"", "isHead": false}, {"idx": 463, "text": "- \"难道江山长真有绝学？\"", "isHead": false}, {"idx": 464, "text": "**【江临装逼】**", "isHead": false}, {"idx": 465, "text": "- 江临走到王世昌面前，淡淡一笑：", "isHead": false}, {"idx": 466, "text": "- \"王公子，赌约你还记得吧？\"", "isHead": false}, {"idx": 467, "text": "- 王世昌脸涨得通红，说不出话", "isHead": false}, {"idx": 468, "text": "- 江临：\"按照赌约，你们文昌书院，从今天起改名'江氏书院分号'，可对？\"", "isHead": false}, {"idx": 469, "text": "**【群众围观】**", "isHead": false}, {"idx": 470, "text": "- 周围人越聚越多", "isHead": false}, {"idx": 471, "text": "- 都在等王世昌回应", "isHead": false}, {"idx": 472, "text": "- 王世昌咬牙：\"你……你们肯定作弊了！\"", "isHead": false}, {"idx": 473, "text": "- 江临：\"作弊？考官都是官府的人，你是在质疑朝廷吗？\"", "isHead": false}, {"idx": 474, "text": "- 王世昌哑口无言", "isHead": false}, {"idx": 475, "text": "**【结尾】**", "isHead": false}, {"idx": 476, "text": "- 这时，主考官走出来", "isHead": false}, {"idx": 477, "text": "- 看到江临，主动上前：\"您就是江山长？\"", "isHead": false}, {"idx": 478, "text": "- 江临拱手：\"正是\"", "isHead": false}, {"idx": 479, "text": "- 考官：\"久仰大名！您教出的这三个学生，尤其是苏轼，文章诗词俱佳，本官想见见您\"", "isHead": false}, {"idx": 480, "text": "- 江临：\"大人谬赞\"", "isHead": false}, {"idx": 481, "text": "- 周围人群震撼：连考官都要见江山长？", "isHead": false}, {"idx": 482, "text": "第14章：考官拜访", "isHead": true}, {"idx": 483, "text": "**【开场】**", "isHead": false}, {"idx": 484, "text": "- 当天下午，主考官带着两个副考官，来到江氏书院", "isHead": false}, {"idx": 485, "text": "- 看到破败的书院，考官们都愣了：\"就这？\"", "isHead": false}, {"idx": 486, "text": "**【寒暄】**", "isHead": false}, {"idx": 487, "text": "- 江临接待考官", "isHead": false}, {"idx": 488, "text": "- 虽然书院破，但江临谈吐不凡", "isHead": false}, {"idx": 489, "text": "- 考官开门见山：\"江山长，本官想问，您是如何在三个月内，把三个学生教到这种水平的？\"", "isHead": false}, {"idx": 490, "text": "**【江临解释】**", "isHead": false}, {"idx": 491, "text": "- 江临：\"其实很简单——因材施教，针对性训练\"", "isHead": false}, {"idx": 492, "text": "- \"苏轼灵动但散，我教他章法；曾巩工整但板，我教他灵气；苏辙年轻稚嫩，我教他稳重\"", "isHead": false}, {"idx": 493, "text": "- 考官点头：\"这三人的文章，确实各有特色\"", "isHead": false}, {"idx": 494, "text": "**【诗词讨论】**", "isHead": false}, {"idx": 495, "text": "- 考官拿出苏轼的诗：\"这首诗，意境极佳。敢问江山长，您平日如何教诗词？\"", "isHead": false}, {"idx": 496, "text": "- 江临：\"我不教技巧，只教意境。技巧是死的，意境是活的\"", "isHead": false}, {"idx": 497, "text": "- 考官：\"能否请江山长示范一首？\"", "isHead": false}, {"idx": 498, "text": "**【再次装逼】**", "isHead": false}, {"idx": 499, "text": "- 江临\"为难\"了一下，然后提笔", "isHead": false}, {"idx": 500, "text": "- 写下一首诗（从万卷书库调的）", "isHead": false}, {"idx": 501, "text": "- 考官看完，震撼：\"江山长大才！\"", "isHead": false}, {"idx": 502, "text": "- 副考官：\"此诗若拿到考场，必是第一！\"", "isHead": false}, {"idx": 503, "text": "**【邀请】**", "isHead": false}, {"idx": 504, "text": "- 考官：\"江山长，您可愿来县学任教？本官可向上举荐\"", "isHead": false}, {"idx": 505, "text": "- 江临婉拒：\"多谢大人美意，但学生更愿在自己的书院教学\"", "isHead": false}, {"idx": 506, "text": "- 考官：\"那可惜了。不过本官会向上禀报，推荐您的学生\"", "isHead": false}, {"idx": 507, "text": "**【考官离开】**", "isHead": false}, {"idx": 508, "text": "- 考官走时，对江临极为客气", "isHead": false}, {"idx": 509, "text": "- 门外已经围了一圈百姓，都想看看考官来干什么", "isHead": false}, {"idx": 510, "text": "- 看到考官对江临如此恭敬，都震惊了", "isHead": false}, {"idx": 511, "text": "**【结尾】**", "isHead": false}, {"idx": 512, "text": "- 考官走后，三个学生跑出来", "isHead": false}, {"idx": 513, "text": "- 苏轼：\"先生，我们真的包揽前三了！\"", "isHead": false}, {"idx": 514, "text": "- 江临微笑：\"意料之中\"", "isHead": false}, {"idx": 515, "text": "- 苏辙：\"那王家……\"", "isHead": false}, {"idx": 516, "text": "- 江临：\"明天，他们就会上门履行赌约\"", "isHead": false}, {"idx": 517, "text": "第15章：打脸收尾", "isHead": true}, {"idx": 518, "text": "**【开场】**", "isHead": false}, {"idx": 519, "text": "- 次日，王家老太爷亲自来书院", "isHead": false}, {"idx": 520, "text": "- 带着王世昌，还有一群家仆", "isHead": false}, {"idx": 521, "text": "- 脸色难看", "isHead": false}, {"idx": 522, "text": "**【履行赌约】**", "isHead": false}, {"idx": 523, "text": "- 王老太爷进门，先是沉默，然后叹气：", "isHead": false}, {"idx": 524, "text": "- \"江山长，老朽技不如人，愿赌服输\"", "isHead": false}, {"idx": 525, "text": "- 拿出早就准备好的\"契书\"：\"从今日起，文昌书院改名'江氏书院润州分院'\"", "isHead": false}, {"idx": 526, "text": "**【江临不收】**", "isHead": false}, {"idx": 527, "text": "- 江临却摆手：\"王老太爷，书院我不要\"", "isHead": false}, {"idx": 528, "text": "- 王老太爷一愣：\"那……\"", "isHead": false}, {"idx": 529, "text": "- 江临：\"但我有一个条件\"", "isHead": false}, {"idx": 530, "text": "**【提条件】**", "isHead": false}, {"idx": 531, "text": "- 江临：\"你们书院以后印的书，必须有一半是平价卖给寒门子弟的\"", "isHead": false}, {"idx": 532, "text": "- \"不能只为了赚钱，要为天下读书人着想\"", "isHead": false}, {"idx": 533, "text": "- 王老太爷震撼：\"江山长大义！\"", "isHead": false}, {"idx": 534, "text": "- 周围围观的百姓也纷纷叫好", "isHead": false}, {"idx": 535, "text": "**【王家认输】**", "isHead": false}, {"idx": 536, "text": "- 王老太爷对江临拱手：\"老朽今日才知道，什么叫真正的教育家\"", "isHead": false}, {"idx": 537, "text": "- \"以后若有不懂的，还望江山长不吝赐教\"", "isHead": false}, {"idx": 538, "text": "- 江临：\"王老太爷客气了\"", "isHead": false}, {"idx": 539, "text": "**【债主来了】**", "isHead": false}, {"idx": 540, "text": "- 就在此时，债主王胖子也来了", "isHead": false}, {"idx": 541, "text": "- 看到这场景，愣住了", "isHead": false}, {"idx": 542, "text": "- 江临：\"王掌柜，五百贯债，我这就还你\"", "isHead": false}, {"idx": 543, "text": "- 拿出银票（哪来的？三个学生得了奖金，凑的）", "isHead": false}, {"idx": 544, "text": "- 王胖子接过钱，灰溜溜走了", "isHead": false}, {"idx": 545, "text": "**【书院起死回生】**", "isHead": false}, {"idx": 546, "text": "- 当天，润州城里传遍了：", "isHead": false}, {"idx": 547, "text": "- 江氏书院三个学生包揽前三", "isHead": false}, {"idx": 548, "text": "- 江山长大义，不要王家书院，只要求平价卖书", "isHead": false}, {"idx": 549, "text": "- 连考官都来拜访江山长", "isHead": false}, {"idx": 550, "text": "- 无数家长带着孩子来书院求学", "isHead": false}, {"idx": 551, "text": "- 江临只收了五个：\"宁缺毋滥\"", "isHead": false}, {"idx": 552, "text": "**【结尾场景】**", "isHead": false}, {"idx": 553, "text": "- 夜晚，书院终于安静下来", "isHead": false}, {"idx": 554, "text": "- 江临站在院中，看着修好的墙壁（王家赔偿的）", "isHead": false}, {"idx": 555, "text": "- 苏轼走过来：\"先生，我们真的做到了\"", "isHead": false}, {"idx": 556, "text": "- 江临：\"这只是开始。县试只是小试牛刀，接下来是府试，然后是京师会试\"", "isHead": false}, {"idx": 557, "text": "- 苏轼：\"学生一定不辜负先生！\"", "isHead": false}, {"idx": 558, "text": "- 江临望向远方：\"我的目标可不止是教出几个秀才……我要教出的，是能改变这个国家的人\"", "isHead": false}, {"idx": 559, "text": "**【镜头拉远】**", "isHead": false}, {"idx": 560, "text": "- 破败的书院已经焕然一新", "isHead": false}, {"idx": 561, "text": "- 门口挂上了新匾：\"江氏书院\"", "isHead": false}, {"idx": 562, "text": "- 月光下，四个人的影子拉得很长", "isHead": false}, {"idx": 563, "text": "**【第一卷终】**", "isHead": false}, {"idx": 564, "text": "🎯 第一卷核心爽点总结", "isHead": false}, {"idx": 565, "text": "1. **开局即丧**：破产书院+债主逼债+世家嘲讽（情绪压抑）", "isHead": false}, {"idx": 566, "text": "2. **收徒装逼**：\"为天地立心\"名言+收三大历史名人（第一波爽）", "isHead": false}, {"idx": 567, "text": "3. **立赌约**：1赔50的豪赌（拉满期待）", "isHead": false}, {"idx": 568, "text": "4. **速成法**：八股文模板+诗词降维打击（展示金手指）", "isHead": false}, {"idx": 569, "text": "5. **县试碾压**：包揽前三+王家惨败（第二波爽）", "isHead": false}, {"idx": 570, "text": "6. **考官认可**：主考官拜访+再次装逼（社会认可）", "isHead": false}, {"idx": 571, "text": "7. **打脸收尾**：王家履行赌约+主角大义（格局拉满）", "isHead": false}, {"idx": 572, "text": "**节奏控制**：", "isHead": false}, {"idx": 573, "text": "- 前3章：建立矛盾（压抑）", "isHead": false}, {"idx": 574, "text": "- 4-10章：训练过程（期待）", "isHead": false}, {"idx": 575, "text": "- 11-15章：考试打脸（爽！）", "isHead": false}], "scenes": [[{"idx": 0, "text": "【原稿合并标题】【第一卷：山穷水尽】（第1-20章，约5万字）", "isHead": false}, {"idx": 1, "text": "第1章：债主临门", "isHead": true}, {"idx": 2, "text": "**【开场】**", "isHead": false}, {"idx": 3, "text": "- 润州城外三里，一座破败书院", "isHead": false}, {"idx": 4, "text": "- 镜头从远处的繁华润州城，摇到近处的破院墙", "isHead": false}, {"idx": 5, "text": "- 院中，江临坐在石桌前，看着账本发愁", "isHead": false}, {"idx": 6, "text": "**【穿越者独白】**", "isHead": false}, {"idx": 7, "text": "- 内心OS：\"三天了，我江临居然穿越成了一个破产院长\"", "isHead": false}, {"idx": 8, "text": "- 翻看账本：欠债500贯，三日期限已到", "isHead": false}, {"idx": 9, "text": "- 原主记忆涌入：书院三年前还风光，院长（原主父亲）病逝后就衰败了", "isHead": false}, {"idx": 10, "text": "**【债主上门】**", "isHead": false}, {"idx": 11, "text": "- 院门被拍得震天响", "isHead": false}, {"idx": 12, "text": "- 王胖子（债主）带着五个打手进来：\"江山长，三日期限到了！\"", "isHead": false}, {"idx": 13, "text": "- 江临起身：\"王掌柜，能否再宽限几日……\"", "isHead": false}, {"idx": 14, "text": "- 王胖子冷笑：\"宽限？你这破庙一个月收不到一个学生，拿什么还钱？\"", "isHead": false}, {"idx": 15, "text": "**【撕破脸】**", "isHead": false}, {"idx": 16, "text": "- 王胖子打量破败的书院：\"后天午时之前，要么还钱，要么我拆院抵债！\"", "isHead": false}, {"idx": 17, "text": "- 打手们敲门框、踢石凳，示威", "isHead": false}, {"idx": 18, "text": "- 江临脸色铁青，但说不出话（确实没钱）", "isHead": false}, {"idx": 19, "text": "- 王胖子冷哼一声，带人离开", "isHead": false}, {"idx": 20, "text": "**【雪上加霜】**", "isHead": false}, {"idx": 21, "text": "- 债主刚走，院门外传来笑声", "isHead": false}, {"idx": 22, "text": "- 一群锦衣少年路过（文昌书院的学生）", "isHead": false}, {"idx": 23, "text": "- 为首的王公子（王家嫡子）停下：\"咦，这破庙还没关门？\"", "isHead": false}, {"idx": 24, "text": "- 随从：\"听说后天就要被拆了，哈哈哈\"", "isHead": false}, {"idx": 25, "text": "- 王公子看向江临：\"江山长，我爹说了，书院若拆，他可以出钱买下这块地。你看……识趣点？\"", "isHead": false}, {"idx": 26, "text": "**【对比镜头】**", "isHead": false}, {"idx": 27, "text": "- 王公子扬长而去，留下一阵嘲笑", "isHead": false}, {"idx": 28, "text": "- 江临站在破败院门口，望向远处的润州城", "isHead": false}, {"idx": 29, "text": "- 远景：文昌书院飞檐斗拱，门口车马如龙，学生进进出出", "isHead": false}, {"idx": 30, "text": "- 近景：自己的书院墙壁开裂，匾额歪斜，院中杂草丛生", "isHead": false}, {"idx": 31, "text": "**【转折】**", "isHead": false}, {"idx": 32, "text": "- 江临正绝望，身后传来声音：\"先生\"", "isHead": false}, {"idx": 33, "text": "- 回头，三个少年站在院中", "isHead": false}, {"idx": 34, "text": "- 为首的少年十六七岁，目光坚定：\"先生，我们不会走的\"", "isHead": false}, {"idx": 35, "text": "**【结尾钩子】**", "isHead": false}, {"idx": 36, "text": "- 江临一愣：\"你们……\"", "isHead": false}, {"idx": 37, "text": "- 少年拱手：\"学生苏轼，还有舍弟苏辙，以及曾巩兄，我们商量过了——\"", "isHead": false}, {"idx": 38, "text": "- \"先生若不嫌弃，学生愿与书院共存亡\"", "isHead": false}, {"idx": 39, "text": "- 镜头定格在四人对视", "isHead": false}, {"idx": 40, "text": "**【重点语句】**", "isHead": false}, {"idx": 41, "text": "- \"三年前，这座书院还是润州有名的学府。如今？连狗都不愿进来了\"（债主嘲讽）", "isHead": false}, {"idx": 42, "text": "- \"五百贯……原主你可真会给我留烂摊子\"（江临内心OS）", "isHead": false}, {"idx": 43, "text": "- \"先生若不嫌弃，学生愿与书院共存亡\"（苏轼）", "isHead": false}], [{"idx": 44, "text": "第2章：收徒", "isHead": true}, {"idx": 45, "text": "**【开场】**", "isHead": false}, {"idx": 46, "text": "- 书院讲堂内，夕阳从破窗照进", "isHead": false}, {"idx": 47, "text": "- 四人围桌而坐", "isHead": false}, {"idx": 48, "text": "- 江临打量三个少年：\"你们为何不走？其他学生都跑光了\"", "isHead": false}, {"idx": 49, "text": "**【学生表态】**", "isHead": false}, {"idx": 50, "text": "- 苏轼：\"学生来书院三个月，虽书院破败，但听先生讲学，句句在理\"", "isHead": false}, {"idx": 51, "text": "- 曾巩：\"这几日见先生虽遇困境，却不慌不忙，此乃大才之相\"", "isHead": false}, {"idx": 52, "text": "- 苏辙：\"兄长说先生是奇人，学生便信兄长\"", "isHead": false}, {"idx": 53, "text": "- 江临苦笑：\"我现在连你们的束脩都发不出来\"", "isHead": false}, {"idx": 54, "text": "**【学生身份】**", "isHead": false}, {"idx": 55, "text": "- 苏轼介绍：眉山人，随父亲苏洵来江南游学，暂住润州", "isHead": false}, {"idx": 56, "text": "- 还有弟弟苏辙，小他两岁", "isHead": false}, {"idx": 57, "text": "- 曾巩介绍：建昌军南丰人，来江南拜访亲戚，顺道求学", "isHead": false}, {"idx": 58, "text": "- 江临听着，脑中闪过历史记忆：\"苏轼？曾巩？这名字……\"", "isHead": false}, {"idx": 59, "text": "- 内心OS：\"卧槽，我收了三个未来的大神？！\"", "isHead": false}, {"idx": 60, "text": "**【苏轼发难】**", "isHead": false}, {"idx": 61, "text": "- 苏轼突然问：\"先生，学生有一惑，憋了三个月了\"", "isHead": false}, {"idx": 62, "text": "- \"世人读书，或为功名，或为稻粱谋。但先生您既已是山长，家境也算小康，为何还要夜夜秉烛至深夜？\"", "isHead": false}, {"idx": 63, "text": "- \"您读书，到底为了什么？\"", "isHead": false}, {"idx": 64, "text": "- 曾巩和苏辙也看过来——这问题他们也想问", "isHead": false}, {"idx": 65, "text": "**【金手指触发】**", "isHead": false}, {"idx": 66, "text": "- 江临一愣，这问题他也不知道怎么答", "isHead": false}, {"idx": 67, "text": "- 就在此时，脑海中突然响起声音：【系统正在激活……】", "isHead": false}, {"idx": 68, "text": "- 【检测到历史名人苏轼、苏辙、曾巩，触发收徒任务】", "isHead": false}, {"idx": 69, "text": "- 【万卷书库已激活】", "isHead": false}, {"idx": 70, "text": "- 一行字浮现在脑海：北宋大儒张载的名言", "isHead": false}, {"idx": 71, "text": "**【名言装逼】**", "isHead": false}, {"idx": 72, "text": "- 江临不自觉地说出口：", "isHead": false}, {"idx": 73, "text": "- \"为天地立心，为生民立命\"", "isHead": false}, {"idx": 74, "text": "- \"为往圣继绝学，为万世开太平\"", "isHead": false}, {"idx": 75, "text": "- 说完自己都愣了：\"我怎么会说这个？\"", "isHead": false}, {"idx": 76, "text": "- 但三个少年已经震撼得站起来", "isHead": false}, {"idx": 77, "text": "**【学生跪拜】**", "isHead": false}, {"idx": 78, "text": "- 苏轼率先跪下：\"先生此言，字字千钧！学生苏轼，愿终身追随先生！\"", "isHead": false}, {"idx": 79, "text": "- 曾巩跟着跪下：\"此乃圣人之言！学生曾巩，今日起认先生为师！\"", "isHead": false}, {"idx": 80, "text": "- 苏辙也跪下：\"学生苏辙，拜见恩师！\"", "isHead": false}, {"idx": 81, "text": "- 三人同时磕头：\"请先生受学生一拜！\"", "isHead": false}, {"idx": 82, "text": "**【江临懵逼】**", "isHead": false}, {"idx": 83, "text": "- 江临赶紧扶起他们：\"诸位快快请起……\"", "isHead": false}, {"idx": 84, "text": "- 内心OS：\"这就拜师了？我特么就引用了一句名言啊！\"", "isHead": false}, {"idx": 85, "text": "- 系统提示：【收徒成功，奖励：知识检索功能开启】", "isHead": false}, {"idx": 86, "text": "- 江临心中一喜：\"金手指来了！\"", "isHead": false}, {"idx": 87, "text": "**【立flag】**", "isHead": false}, {"idx": 88, "text": "- 苏轼：\"只是先生，书院若三日后被债主拆了……\"", "isHead": false}, {"idx": 89, "text": "- 江临沉默片刻，突然站起身，看向三人：", "isHead": false}, {"idx": 90, "text": "- \"你们可信我？\"", "isHead": false}, {"idx": 91, "text": "- 三人：\"学生自然信先生！\"", "isHead": false}, {"idx": 92, "text": "- 江临：\"那好。我有一计，可保书院不倒，还能让那些看不起我们的人全部闭嘴\"", "isHead": false}, {"idx": 93, "text": "**【军令状】**", "isHead": false}, {"idx": 94, "text": "- 曾巩：\"请先生明示！\"", "isHead": false}, {"idx": 95, "text": "- 江临：\"三个月后，县试。你们三人若拿不到前三，我亲手关闭书院\"", "isHead": false}, {"idx": 96, "text": "- \"但若拿到了——我要让全润州都知道，我们这个'破庙'，才是真正的第一学府\"", "isHead": false}, {"idx": 97, "text": "- 三人震撼，随即齐声：\"学生遵命！\"", "isHead": false}, {"idx": 98, "text": "**【结尾】**", "isHead": false}, {"idx": 99, "text": "- 夜幕降临，讲堂内灯火通明", "isHead": false}, {"idx": 100, "text": "- 江临拿出纸笔：\"从今夜起，我教你们真正的科举之道\"", "isHead": false}, {"idx": 101, "text": "- 三个少年正襟危坐，眼中充满期待", "isHead": false}, {"idx": 102, "text": "**【重点语句】**", "isHead": false}, {"idx": 103, "text": "- \"为天地立心，为生民立命，为往圣继绝学，为万世开太平\"（张载名言）", "isHead": false}, {"idx": 104, "text": "- \"我要让全润州都知道，我们这个'破庙'，才是真正的第一学府\"（江临立flag）", "isHead": false}], [{"idx": 105, "text": "第3章：设赌约", "isHead": true}, {"idx": 106, "text": "**【开场】**", "isHead": false}, {"idx": 107, "text": "- 次日清晨，江临早起", "isHead": false}, {"idx": 108, "text": "- 在院中演练前世学的太极拳（活动身体+展示穿越者身份）", "isHead": false}, {"idx": 109, "text": "- 三个学生也起来了，见先生在练\"奇怪的拳法\"，好奇围观", "isHead": false}, {"idx": 110, "text": "**【日常互动】**", "isHead": false}, {"idx": 111, "text": "- 早饭后，江临召集三人", "isHead": false}, {"idx": 112, "text": "- \"你们的底子如何？之前考过科举吗？\"", "isHead": false}, {"idx": 113, "text": "- 苏轼：\"学生曾参加过眉山县试，未中\"", "isHead": false}, {"idx": 114, "text": "- 曾巩：\"学生在家乡考过一次，也未中\"", "isHead": false}, {"idx": 115, "text": "- 苏辙：\"学生年纪小，还没考过\"", "isHead": false}, {"idx": 116, "text": "- 江临点头：\"三个月时间，够了\"", "isHead": false}, {"idx": 117, "text": "**【测试】**", "isHead": false}, {"idx": 118, "text": "- 江临出题测试三人水平", "isHead": false}, {"idx": 119, "text": "- 题目：以\"春\"为题，作诗一首", "isHead": false}, {"idx": 120, "text": "- 三人当场写，江临看完：", "isHead": false}, {"idx": 121, "text": "- 苏轼的诗灵动但稍显稚嫩（毕竟才16岁）", "isHead": false}, {"idx": 122, "text": "- 曾巩的诗工整但缺少神采", "isHead": false}, {"idx": 123, "text": "- 苏辙的诗中规中矩", "isHead": false}, {"idx": 124, "text": "- 江临评价：\"有基础，但离考场拿第一还差得远\"", "isHead": false}, {"idx": 125, "text": "**【王家人上门】**", "isHead": false}, {"idx": 126, "text": "- 正说着，院门外来人", "isHead": false}, {"idx": 127, "text": "- 是王胖子的儿子，带着几个人，送来\"拆迁通知\"", "isHead": false}, {"idx": 128, "text": "- 冷笑：\"江山长，我爹说了，后天午时若还不上钱，直接拆院。对了，我们王家已经找好工匠了\"", "isHead": false}, {"idx": 129, "text": "- 还在院墙上用炭笔画了个大大的\"拆\"字", "isHead": false}, {"idx": 130, "text": "**【江临反击】**", "isHead": false}, {"idx": 131, "text": "- 江临突然问：\"你们王家是开文昌书院的吧？\"", "isHead": false}, {"idx": 132, "text": "- 王家人得意：\"正是！我们文昌书院去年县试前十占了八个，润州第一！\"", "isHead": false}, {"idx": 133, "text": "- 江临：\"那好。我跟你们打个赌\"", "isHead": false}, {"idx": 134, "text": "- 王家人一愣：\"什么赌？\"", "isHead": false}, {"idx": 135, "text": "**【立赌约】**", "isHead": false}, {"idx": 136, "text": "- 江临：\"三个月后县试，我的三个学生，包揽前三。你们王家的学生，一个都进不了前十\"", "isHead": false}, {"idx": 137, "text": "- 王家人大笑：\"你疯了？就凭你这破庙的三个学生？\"", "isHead": false}, {"idx": 138, "text": "- 江临：\"敢不敢赌？\"", "isHead": false}, {"idx": 139, "text": "- 王家人：\"赌就赌！若你输了呢？\"", "isHead": false}, {"idx": 140, "text": "- 江临：\"若我输了，书院归你们王家，我净身出户\"", "isHead": false}, {"idx": 141, "text": "- 王家人：\"那我们若输了呢？\"", "isHead": false}, {"idx": 142, "text": "- 江临：\"你们文昌书院改名'江氏书院分号'，如何？\"", "isHead": false}, {"idx": 143, "text": "**【赌约传开】**", "isHead": false}, {"idx": 144, "text": "- 王家人一愣，随即冷笑：\"好！我回去禀报家父！\"", "isHead": false}, {"idx": 145, "text": "- 转身离开，边走边说：\"你等着给我们王家送书院吧！\"", "isHead": false}, {"idx": 146, "text": "- 院门外，已经围了不少看热闹的百姓", "isHead": false}, {"idx": 147, "text": "- 听到赌约，纷纷议论：", "isHead": false}, {"idx": 148, "text": "- \"这江山长疯了吧？\"", "isHead": false}, {"idx": 149, "text": "- \"文昌书院去年八个前十，他三个学生包揽前三？\"", "isHead": false}, {"idx": 150, "text": "- \"我看是债逼疯了\"", "isHead": false}, {"idx": 151, "text": "**【学生担忧】**", "isHead": false}, {"idx": 152, "text": "- 王家人走后，苏轼：\"先生，这赌约会不会太……\"", "isHead": false}, {"idx": 153, "text": "- 曾巩：\"三个月时间，包揽前三，压力太大了\"", "isHead": false}, {"idx": 154, "text": "- 苏辙：\"兄长，我怕给先生丢脸……\"", "isHead": false}, {"idx": 155, "text": "**【江临安抚】**", "isHead": false}, {"idx": 156, "text": "- 江临笑了：\"怕什么？我既然敢立这个赌约，就有把握\"", "isHead": false}, {"idx": 157, "text": "- \"你们只需要听我的，按我教的方法学。三个月后，让全润州人都闭嘴\"", "isHead": false}, {"idx": 158, "text": "- 三人对视，最终点头：\"学生遵命！\"", "isHead": false}, {"idx": 159, "text": "**【下午，王家回应】**", "isHead": false}, {"idx": 160, "text": "- 王家大公子王世昌亲自来", "isHead": false}, {"idx": 161, "text": "- 带着\"赌约契书\"，已经写好，还请了保人（润州当地士绅）", "isHead": false}, {"idx": 162, "text": "- 江临看完，签字画押", "isHead": false}, {"idx": 163, "text": "- 王世昌冷笑：\"江山长，三个月后，这书院就是我王家的了\"", "isHead": false}, {"idx": 164, "text": "- 江临：\"三个月后见分晓\"", "isHead": false}, {"idx": 165, "text": "**【全城轰动】**", "isHead": false}, {"idx": 166, "text": "- 赌约当天就传遍润州", "isHead": false}, {"idx": 167, "text": "- 茶馆里、酒楼中，所有人都在讨论", "isHead": false}, {"idx": 168, "text": "- 九成以上的人认为江临必输", "isHead": false}, {"idx": 169, "text": "- 甚至有赌坊开盘：江临赢，赔率1:50", "isHead": false}, {"idx": 170, "text": "**【结尾】**", "isHead": false}, {"idx": 171, "text": "- 夜晚，书院讲堂", "isHead": false}, {"idx": 172, "text": "- 江临关上院门，看着三个学生：", "isHead": false}, {"idx": 173, "text": "- \"从今夜起，闭门特训。三个月内，除了考试，不许出书院一步\"", "isHead": false}, {"idx": 174, "text": "- \"我要教你们的，是这个时代从未有过的'科举速成法'\"", "isHead": false}, {"idx": 175, "text": "- 三人听到\"速成法\"，眼睛都亮了", "isHead": false}, {"idx": 176, "text": "**【重点语句】**", "isHead": false}, {"idx": 177, "text": "- \"三个月后县试，我的学生包揽前三，你们王家一个进不了前十\"（江临立赌约）", "isHead": false}, {"idx": 178, "text": "- \"这江山长是不是债逼疯了？\"（路人议论）", "isHead": false}, {"idx": 179, "text": "- \"我要教你们的，是这个时代从未有过的科举速成法\"（江临）", "isHead": false}], [{"idx": 180, "text": "第4章：八股速成", "isHead": true}, {"idx": 181, "text": "**【开场】**", "isHead": false}, {"idx": 182, "text": "- 赌约第二日，清晨", "isHead": false}, {"idx": 183, "text": "- 江临让三个学生把之前学的文章都拿出来看", "isHead": false}, {"idx": 184, "text": "- 翻看后摇头：\"你们学的这些，都是死记硬背\"", "isHead": false}, {"idx": 185, "text": "**【推翻传统】**", "isHead": false}, {"idx": 186, "text": "- 苏轼不解：\"先生，科举不就是要背经典、学前人文章吗？\"", "isHead": false}, {"idx": 187, "text": "- 江临：\"错！科举考的不是你背了多少书，而是你能不能写出考官想看的文章\"", "isHead": false}, {"idx": 188, "text": "- 曾巩：\"考官想看的文章？\"", "isHead": false}, {"idx": 189, "text": "- 江临：\"对。考官是人，人就有喜好。你写文章，得先研究考官想要什么\"", "isHead": false}, {"idx": 190, "text": "**【金手指启动】**", "isHead": false}, {"idx": 191, "text": "- 江临默念：【万卷书库，检索：北宋科举制度+考官偏好】", "isHead": false}, {"idx": 192, "text": "- 脑海中瞬间浮现大量资料：", "isHead": false}, {"idx": 193, "text": "- 欧阳修喜欢什么文风", "isHead": false}, {"idx": 194, "text": "- 历年考题的规律", "isHead": false}, {"idx": 195, "text": "- 高分文章的特点", "isHead": false}, {"idx": 196, "text": "- 江临心中一喜：\"这金手指太牛了！\"", "isHead": false}, {"idx": 197, "text": "**【八股文模板】**", "isHead": false}, {"idx": 198, "text": "- 江临拿出纸，开始写：\"科举文章，有固定套路\"", "isHead": false}, {"idx": 199, "text": "- 画出结构图：", "isHead": false}, {"idx": 200, "text": "- 破题（一句话点明主题）", "isHead": false}, {"idx": 201, "text": "- 承题（展开破题）", "isHead": false}, {"idx": 202, "text": "- 起讲（引出论述）", "isHead": false}, {"idx": 203, "text": "- 入手（正式论述）", "isHead": false}, {"idx": 204, "text": "- 起股、中股、后股、束股（四个对仗段落）", "isHead": false}, {"idx": 205, "text": "- 大结（总结升华）", "isHead": false}, {"idx": 206, "text": "- 三人看得目瞪口呆：\"还能这样？\"", "isHead": false}, {"idx": 207, "text": "**【实战演练】**", "isHead": false}, {"idx": 208, "text": "- 江临出题：\"以'仁'为题，现在开始写\"", "isHead": false}, {"idx": 209, "text": "- 三人动笔，写了一个时辰", "isHead": false}, {"idx": 210, "text": "- 江临看完，点评：", "isHead": false}, {"idx": 211, "text": "- 苏轼：\"你的文章有灵气，但太散了，考官看不到重点\"", "isHead": false}, {"idx": 212, "text": "- 曾巩：\"你太工整了，像在背书，没有自己的见解\"", "isHead": false}, {"idx": 213, "text": "- 苏辙：\"你还是想太多，科举就八股，别怕重复\"", "isHead": false}, {"idx": 214, "text": "**【示范】**", "isHead": false}, {"idx": 215, "text": "- 江临：\"我来写一篇，你们看\"", "isHead": false}, {"idx": 216, "text": "- 当场写了一篇标准八股文", "isHead": false}, {"idx": 217, "text": "- 三人传阅，震惊：", "isHead": false}, {"idx": 218, "text": "- \"先生这篇文章，看似平淡，但每一句都扣题！\"", "isHead": false}, {"idx": 219, "text": "- \"而且对仗工整，读起来朗朗上口\"", "isHead": false}, {"idx": 220, "text": "- \"这要是拿到考场，必中！\"", "isHead": false}, {"idx": 221, "text": "**【密集训练】**", "isHead": false}, {"idx": 222, "text": "- 接下来的场景用蒙太奇快速展示：", "isHead": false}, {"idx": 223, "text": "- 白天：江临出题，三人写，江临批改", "isHead": false}, {"idx": 224, "text": "- 晚上：江临讲解，三人记笔记", "isHead": false}, {"idx": 225, "text": "- 深夜：三人挑灯夜读，江临在一旁指导", "isHead": false}, {"idx": 226, "text": "- 早晨：继续训练", "isHead": false}, {"idx": 227, "text": "**【进步神速】**", "isHead": false}, {"idx": 228, "text": "- 十天后，江临再出题测试", "isHead": false}, {"idx": 229, "text": "- 三人的文章已经脱胎换骨：", "isHead": false}, {"idx": 230, "text": "- 苏轼：灵动中带着章法", "isHead": false}, {"idx": 231, "text": "- 曾巩：工整中有了见解", "isHead": false}, {"idx": 232, "text": "- 苏辙：稳重中显出锋芒", "isHead": false}, {"idx": 233, "text": "- 江临满意点头：\"不错，但还不够\"", "isHead": false}, {"idx": 234, "text": "**【结尾】**", "isHead": false}, {"idx": 235, "text": "- 夜晚，苏轼问：\"先生，我们这样学，真能包揽前三？\"", "isHead": false}, {"idx": 236, "text": "- 江临：\"包揽前三是最低目标。我要的是——你们拿到前三时，文章要惊艳到考官想立刻见你们\"", "isHead": false}, {"idx": 237, "text": "- 三人：\"！！！\"", "isHead": false}, {"idx": 238, "text": "**【重点语句】**", "isHead": false}, {"idx": 239, "text": "- \"科举考的不是你背了多少书，而是你能不能写出考官想看的文章\"（江临）", "isHead": false}, {"idx": 240, "text": "- \"你们学的这些，都是死记硬背，考场上没用\"（江临否定传统）", "isHead": false}, {"idx": 241, "text": "- \"我要的是，你们的文章要惊艳到考官想立刻见你们\"（江临定高标准）", "isHead": false}], [{"idx": 242, "text": "第5章：诗词降维", "isHead": true}, {"idx": 243, "text": "**【开场】**", "isHead": false}, {"idx": 244, "text": "- 训练第二十天", "isHead": false}, {"idx": 245, "text": "- 江临测试三人八股文，已经非常满意", "isHead": false}, {"idx": 246, "text": "- \"文章这关过了。但科举还有一项——诗词\"", "isHead": false}, {"idx": 247, "text": "**【现状】**", "isHead": false}, {"idx": 248, "text": "- 苏轼：\"先生，学生自幼学诗，应该……\"", "isHead": false}, {"idx": 249, "text": "- 江临打断：\"拿你最好的诗来\"", "isHead": false}, {"idx": 250, "text": "- 苏轼拿出自己最满意的一首，关于春天的七律", "isHead": false}, {"idx": 251, "text": "- 江临看完：\"还行，但不够惊艳\"", "isHead": false}, {"idx": 252, "text": "- 苏轼脸红：他这首诗曾被家乡人夸过", "isHead": false}, {"idx": 253, "text": "**【理论课】**", "isHead": false}, {"idx": 254, "text": "- 江临：\"诗词有三个境界\"", "isHead": false}, {"idx": 255, "text": "- \"第一境界：辞藻华丽，堆砌典故——这是匠人\"", "isHead": false}, {"idx": 256, "text": "- \"第二境界：情景交融，意境深远——这是诗人\"", "isHead": false}, {"idx": 257, "text": "- \"第三境界：一句话能流传千古，成为经典——这是诗圣\"", "isHead": false}, {"idx": 258, "text": "- 三人听得入神", "isHead": false}, {"idx": 259, "text": "**【金手指全开】**", "isHead": false}, {"idx": 260, "text": "- 江临默念：【万卷书库，检索：宋词巅峰之作】", "isHead": false}, {"idx": 261, "text": "- 脑海中浮现：苏轼、辛弃疾、李清照等人的传世名作", "isHead": false}, {"idx": 262, "text": "- 江临心中一动：\"我这是要当'文抄公'了？算了，为了装逼，认了！\"", "isHead": false}, {"idx": 263, "text": "**【第一次震撼】**", "isHead": false}, {"idx": 264, "text": "- 江临：\"我给你们示范一首词\"", "isHead": false}, {"idx": 265, "text": "- 提笔，写下《水调歌头·明月几时有》", "isHead": false}, {"idx": 266, "text": "- \"明月几时有？把酒问青天……\"", "isHead": false}, {"idx": 267, "text": "- \"但愿人长久，千里共婵娟\"", "isHead": false}, {"idx": 268, "text": "- 三人看完，集体失声", "isHead": false}, {"idx": 269, "text": "**【学生反应】**", "isHead": false}, {"idx": 270, "text": "- 苏轼盯着这首词，手都在抖：\"先生，这……这……\"", "isHead": false}, {"idx": 271, "text": "- 曾巩：\"此词若出，必传千古！\"", "isHead": false}, {"idx": 272, "text": "- 苏辙：\"先生何时作的这首词？为何从未听您提起？\"", "isHead": false}, {"idx": 273, "text": "- 江临（装神秘）：\"我昨夜梦到的。梦中有人告诉我，这是你们未来会写出的诗词\"", "isHead": false}, {"idx": 274, "text": "**【苏轼懵逼】**", "isHead": false}, {"idx": 275, "text": "- 苏轼：\"我……未来会写这首？\"", "isHead": false}, {"idx": 276, "text": "- 江临点头：\"对。你未来会成为一代词宗，这首词就是你的代表作之一\"", "isHead": false}, {"idx": 277, "text": "- 苏轼彻底震撼，跪下：\"先生，您真的能未卜先知？\"", "isHead": false}, {"idx": 278, "text": "- 江临：\"不是未卜先知，是我能'看到'你们的未来。所以我才敢立赌约\"", "isHead": false}, {"idx": 279, "text": "**【连续投喂】**", "isHead": false}, {"idx": 280, "text": "- 接下来几天，江临陆续\"示范\"：", "isHead": false}, {"idx": 281, "text": "- 《念奴娇·赤壁怀古》（苏轼作）", "isHead": false}, {"idx": 282, "text": "- 《江城子·密州出猎》（苏轼作）", "isHead": false}, {"idx": 283, "text": "- 几首曾巩的诗（虽然没有苏轼出名，但也不错）", "isHead": false}, {"idx": 284, "text": "- 每一首都让三人震撼", "isHead": false}, {"idx": 285, "text": "**【教学方法】**", "isHead": false}, {"idx": 286, "text": "- 江临：\"这些诗词，我不要求你们现在写出来\"", "isHead": false}, {"idx": 287, "text": "- \"但我要你们记住这些诗的'气质'——什么叫意境，什么叫千古名句\"", "isHead": false}, {"idx": 288, "text": "- \"县试的时候，你们不用写这么好，但至少要有这个'味道'\"", "isHead": false}, {"idx": 289, "text": "**【密集背诵】**", "isHead": false}, {"idx": 290, "text": "- 三人开始背诵江临\"示范\"的诗词", "isHead": false}, {"idx": 291, "text": "- 边背边领悟", "isHead": false}, {"idx": 292, "text": "- 苏轼悟性最高，已经能模仿着写出类似风格的诗", "isHead": false}, {"idx": 293, "text": "- 曾巩和苏辙稍慢，但也在进步", "isHead": false}, {"idx": 294, "text": "**【外界动静】**", "isHead": false}, {"idx": 295, "text": "- 这段时间，润州城里赌约的热度越来越高", "isHead": false}, {"idx": 296, "text": "- 王家文昌书院放话：\"我们已经请了江南最好的名师，专门针对县试特训\"", "isHead": false}, {"idx": 297, "text": "- 还有人来书院门口看热闹，想看江临的学生什么水平", "isHead": false}, {"idx": 298, "text": "- 但书院大门紧闭，江临根本不让人进", "isHead": false}, {"idx": 299, "text": "**【结尾】**", "isHead": false}, {"idx": 300, "text": "- 第三十天，江临再测试", "isHead": false}, {"idx": 301, "text": "- 苏轼写了一首关于秋天的词", "isHead": false}, {"idx": 302, "text": "- 江临看完，满意点头：\"有我'示范'的三成功力了。县试，够用了\"", "isHead": false}, {"idx": 303, "text": "- 苏轼：\"才三成？\"", "isHead": false}, {"idx": 304, "text": "- 江临：\"三成就能横扫润州县试。等你能写出十成，就能名传天下了\"", "isHead": false}, {"idx": 305, "text": "**【重点语句】**", "isHead": false}, {"idx": 306, "text": "- \"但愿人长久，千里共婵娟\"（《水调歌头》）", "isHead": false}, {"idx": 307, "text": "- \"此词若出，必传千古！\"（曾巩震撼）", "isHead": false}, {"idx": 308, "text": "- \"我能'看到'你们的未来，所以我才敢立赌约\"（江临装神秘）", "isHead": false}, {"idx": 309, "text": "**【用5章篇幅，展示三个月的训练成果】**", "isHead": false}], [{"idx": 310, "text": "【原稿合并标题】第6-10章：魔鬼特训（蒙太奇快速推进）", "isHead": false}, {"idx": 311, "text": "第6章：策论特训", "isHead": true}, {"idx": 312, "text": "- 江临教授如何写策论（治国理政的文章）", "isHead": false}, {"idx": 313, "text": "- 用现代政治经济学框架套古代议题", "isHead": false}, {"idx": 314, "text": "- 三人震撼：\"先生的见识，简直通天彻地！\"", "isHead": false}], [{"idx": 315, "text": "第7章：模拟考试", "isHead": true}, {"idx": 316, "text": "- 江临搞了三次\"模拟县试\"", "isHead": false}, {"idx": 317, "text": "- 完全按照真实考场流程", "isHead": false}, {"idx": 318, "text": "- 第一次三人都不及格，江临严厉批评", "isHead": false}, {"idx": 319, "text": "- 第三次三人都能拿高分", "isHead": false}], [{"idx": 320, "text": "第8章：心态调整", "isHead": true}, {"idx": 321, "text": "- 临考前一周，江临不再教知识", "isHead": false}, {"idx": 322, "text": "- 开始教\"考场心态\"", "isHead": false}, {"idx": 323, "text": "- 苏轼容易紧张，江临教他呼吸法", "isHead": false}, {"idx": 324, "text": "- 曾巩容易多想，江临教他\"只管写，别管结果\"", "isHead": false}], [{"idx": 325, "text": "第9章：最后冲刺", "isHead": true}, {"idx": 326, "text": "- 考前三天，江临让三人休息", "isHead": false}, {"idx": 327, "text": "- \"养精蓄锐比临时抱佛脚更重要\"", "isHead": false}, {"idx": 328, "text": "- 但三人不放心，偷偷复习到深夜", "isHead": false}, {"idx": 329, "text": "- 江临发现，笑着摇头", "isHead": false}], [{"idx": 330, "text": "第10章：赴考前夜", "isHead": true}, {"idx": 331, "text": "- 考试前一晚", "isHead": false}, {"idx": 332, "text": "- 江临给三人每人一封信：\"明日考场上，若遇到不会的题，打开这封信\"", "isHead": false}, {"idx": 333, "text": "- 三人好奇，但江临不让他们现在看", "isHead": false}, {"idx": 334, "text": "- \"明天你们自然知道\"", "isHead": false}, {"idx": 335, "text": "- 夜深，江临站在院中望月：\"穿越以来第一战，不能输\"", "isHead": false}, {"idx": 336, "text": "**【重点语句】**", "isHead": false}, {"idx": 337, "text": "- \"考场上最大的敌人不是题目，是你自己的紧张\"（江临）", "isHead": false}, {"idx": 338, "text": "- \"养精蓄锐比临时抱佛脚更重要\"（江临）", "isHead": false}, {"idx": 339, "text": "- \"明天，让全润州人看看，什么叫真正的天才\"（江临独白）", "isHead": false}], [{"idx": 340, "text": "【原稿合并标题】第11-15章：县试风云", "isHead": false}, {"idx": 341, "text": "第11章：考试日", "isHead": true}, {"idx": 342, "text": "**【开场】**", "isHead": false}, {"idx": 343, "text": "- 考试当天，天刚亮", "isHead": false}, {"idx": 344, "text": "- 润州县学，考场外人山人海", "isHead": false}, {"idx": 345, "text": "- 数百个考生，家人送考，场面热闹", "isHead": false}, {"idx": 346, "text": "**【三人到场】**", "isHead": false}, {"idx": 347, "text": "- 江临带着苏轼三人到达", "isHead": false}, {"idx": 348, "text": "- 周围立刻有人指指点点：", "isHead": false}, {"idx": 349, "text": "- \"那就是江临的学生？\"", "isHead": false}, {"idx": 350, "text": "- \"听说要包揽前三，笑死人了\"", "isHead": false}, {"idx": 351, "text": "- \"等着看笑话吧\"", "isHead": false}, {"idx": 352, "text": "**【王家阵仗】**", "isHead": false}, {"idx": 353, "text": "- 王家文昌书院来了三十个考生", "isHead": false}, {"idx": 354, "text": "- 王世昌亲自送考，阵仗极大", "isHead": false}, {"idx": 355, "text": "- 看到江临，冷笑：\"江山长，准备好交出书院了吗？\"", "isHead": false}, {"idx": 356, "text": "- 江临淡定：\"拭目以待\"", "isHead": false}, {"idx": 357, "text": "**【入场】**", "isHead": false}, {"idx": 358, "text": "- 考生依次入场", "isHead": false}, {"idx": 359, "text": "- 江临在门口对三人说：\"记住，你们是最强的。放轻松，正常发挥就行\"", "isHead": false}, {"idx": 360, "text": "- 三人点头，进入考场", "isHead": false}, {"idx": 361, "text": "**【考试开始】**", "isHead": false}, {"idx": 362, "text": "- 考官宣布考题：", "isHead": false}, {"idx": 363, "text": "- 第一场：经义（解释儒家经典）", "isHead": false}, {"idx": 364, "text": "- 题目是《论语》中的一句话：\"为政以德，譬如北辰，居其所而众星共之\"", "isHead": false}, {"idx": 365, "text": "- 考生们拿到题目，有人愁眉苦脸，有人奋笔疾书", "isHead": false}, {"idx": 366, "text": "**【三人状态】**", "isHead": false}, {"idx": 367, "text": "- 切到苏轼：看到题目，嘴角微笑——这题江临讲过类似的", "isHead": false}, {"idx": 368, "text": "- 切到曾巩：深吸一口气，按照江临教的模板开始写", "isHead": false}, {"idx": 369, "text": "- 切到苏辙：有点紧张，但想起江临的话，稳住了", "isHead": false}, {"idx": 370, "text": "**【写作过程】**", "isHead": false}, {"idx": 371, "text": "- 苏轼笔走龙蛇，思路清晰，按照八股结构展开", "isHead": false}, {"idx": 372, "text": "- 还引用了几个江临教过的经典案例", "isHead": false}, {"idx": 373, "text": "- 曾巩稳扎稳打，逻辑严密", "isHead": false}, {"idx": 374, "text": "- 苏辙稍慢，但也在按部就班地写", "isHead": false}, {"idx": 375, "text": "**【第一场结束】**", "isHead": false}, {"idx": 376, "text": "- 午时，交卷", "isHead": false}, {"idx": 377, "text": "- 考生们走出考场，议论纷纷", "isHead": false}, {"idx": 378, "text": "- 王家学生聚在一起：\"这题不难，咱们发挥都不错\"", "isHead": false}, {"idx": 379, "text": "- 苏轼三人走到江临面前", "isHead": false}, {"idx": 380, "text": "- 江临：\"感觉如何？\"", "isHead": false}, {"idx": 381, "text": "- 苏轼：\"先生教的方法太管用了，这题简直是送分题\"", "isHead": false}, {"idx": 382, "text": "**【结尾】**", "isHead": false}, {"idx": 383, "text": "- 江临：\"第一场只是开胃菜，明天的诗词才是重头戏\"", "isHead": false}, {"idx": 384, "text": "- 众人散去", "isHead": false}, {"idx": 385, "text": "- 镜头切到考官那里，已经开始批阅试卷", "isHead": false}, {"idx": 386, "text": "- 一个考官拿起一份卷子，看了几眼，眼睛一亮：\"这文章……\"", "isHead": false}], [{"idx": 387, "text": "第12章：诗词惊艳", "isHead": true}, {"idx": 388, "text": "**【开场】**", "isHead": false}, {"idx": 389, "text": "- 第二天，诗词场", "isHead": false}, {"idx": 390, "text": "- 考官宣布题目：\"以'秋'为题，作诗一首，体裁不限\"", "isHead": false}, {"idx": 391, "text": "**【考生反应】**", "isHead": false}, {"idx": 392, "text": "- 大部分考生开始苦思冥想", "isHead": false}, {"idx": 393, "text": "- \"秋\"这个题目太常见了，反而不好写出新意", "isHead": false}, {"idx": 394, "text": "- 王家学生也在琢磨", "isHead": false}, {"idx": 395, "text": "**【三人下笔】**", "isHead": false}, {"idx": 396, "text": "- 苏轼想起江临\"示范\"过的那些诗，心中有数", "isHead": false}, {"idx": 397, "text": "- 虽然不能直接抄（那是\"未来的自己\"写的），但可以模仿那种意境", "isHead": false}, {"idx": 398, "text": "- 开始写，一气呵成", "isHead": false}, {"idx": 399, "text": "- 曾巩和苏辙也各自动笔", "isHead": false}, {"idx": 400, "text": "**【考官巡视】**", "isHead": false}, {"idx": 401, "text": "- 主考官在考场巡视", "isHead": false}, {"idx": 402, "text": "- 走到苏轼身边，无意间瞥了一眼", "isHead": false}, {"idx": 403, "text": "- 看到前两句，脚步一顿", "isHead": false}, {"idx": 404, "text": "- 再看后面，眼睛越来越亮", "isHead": false}, {"idx": 405, "text": "- 考官心中震撼：\"这少年，了不得！\"", "isHead": false}, {"idx": 406, "text": "**【交卷】**", "isHead": false}, {"idx": 407, "text": "- 三人交卷", "isHead": false}, {"idx": 408, "text": "- 考官拿起苏轼的诗，当场细读", "isHead": false}, {"idx": 409, "text": "- 看完，忍不住赞叹：\"好诗！此子未来必成大器！\"", "isHead": false}, {"idx": 410, "text": "- 旁边考官凑过来看，也是连连点头", "isHead": false}, {"idx": 411, "text": "**【批阅】**", "isHead": false}, {"idx": 412, "text": "- 镜头切到批阅现场", "isHead": false}, {"idx": 413, "text": "- 考官们传阅苏轼、曾巩、苏辙的诗", "isHead": false}, {"idx": 414, "text": "- \"这三人的诗，都是上品\"", "isHead": false}, {"idx": 415, "text": "- \"尤其这个苏轼，简直是天才！\"", "isHead": false}, {"idx": 416, "text": "- \"还有这个曾巩，稳重大气\"", "isHead": false}, {"idx": 417, "text": "- \"苏辙年纪小，但也很有潜力\"", "isHead": false}, {"idx": 418, "text": "**【结尾】**", "isHead": false}, {"idx": 419, "text": "- 主考官问：\"这三人是哪个书院的？\"", "isHead": false}, {"idx": 420, "text": "- 书办查了查：\"回大人，都是城外那个……江氏书院的\"", "isHead": false}, {"idx": 421, "text": "- 考官一愣：\"江氏书院？那个快要倒闭的破书院？\"", "isHead": false}, {"idx": 422, "text": "- 书办：\"正是\"", "isHead": false}, {"idx": 423, "text": "- 考官沉吟：\"看来这个江山长，还真有两把刷子\"", "isHead": false}], [{"idx": 424, "text": "第13章：榜前对峙", "isHead": true}, {"idx": 425, "text": "**【开场】**", "isHead": false}, {"idx": 426, "text": "- 放榜日", "isHead": false}, {"idx": 427, "text": "- 润州县学门口，人山人海", "isHead": false}, {"idx": 428, "text": "- 江临带着三个学生站在人群外围，不急不躁", "isHead": false}, {"idx": 429, "text": "**【王家到场】**", "isHead": false}, {"idx": 430, "text": "- 王世昌带着一大票王家学生，气势汹汹", "isHead": false}, {"idx": 431, "text": "- 看到江临，冷笑：\"江山长，一会儿榜出来，你就准备搬家吧\"", "isHead": false}, {"idx": 432, "text": "- 江临淡定：\"王公子这么自信？\"", "isHead": false}, {"idx": 433, "text": "- 王世昌：\"我们文昌书院三十个学生参考，前十至少占五个！你那三个学生……呵呵\"", "isHead": false}, {"idx": 434, "text": "**【放榜】**", "isHead": false}, {"idx": 435, "text": "- 衙役出来，开始张贴榜单", "isHead": false}, {"idx": 436, "text": "- 人群涌上去", "isHead": false}, {"idx": 437, "text": "- 有人大喊：\"出来了！出来了！\"", "isHead": false}, {"idx": 438, "text": "**【众人看榜】**", "isHead": false}, {"idx": 439, "text": "- 第一个看到的人，愣住了", "isHead": false}, {"idx": 440, "text": "- \"第一名……苏轼，江氏书院？\"", "isHead": false}, {"idx": 441, "text": "- 人群炸开", "isHead": false}, {"idx": 442, "text": "- 又有人喊：\"第二名，曾巩，也是江氏书院？！\"", "isHead": false}, {"idx": 443, "text": "- \"第三名，苏辙，还是江氏书院！！！\"", "isHead": false}, {"idx": 444, "text": "**【全场死寂】**", "isHead": false}, {"idx": 445, "text": "- 所有人都震惊了", "isHead": false}, {"idx": 446, "text": "- 包揽前三？真的？", "isHead": false}, {"idx": 447, "text": "- 有人揉眼睛：\"我是不是看错了？\"", "isHead": false}, {"idx": 448, "text": "- 再看一遍，没错", "isHead": false}, {"idx": 449, "text": "**【王家脸色】**", "isHead": false}, {"idx": 450, "text": "- 王世昌脸色铁青，冲上去看榜", "isHead": false}, {"idx": 451, "text": "- 扫了一眼前十：", "isHead": false}, {"idx": 452, "text": "- 第一：苏轼", "isHead": false}, {"idx": 453, "text": "- 第二：曾巩", "isHead": false}, {"idx": 454, "text": "- 第三：苏辙", "isHead": false}, {"idx": 455, "text": "- 第四到第十：全是其他书院的，王家文昌书院一个都没进！", "isHead": false}, {"idx": 456, "text": "- 王世昌往下看，终于在第十一名看到了自己书院的学生", "isHead": false}, {"idx": 457, "text": "- 气得差点吐血", "isHead": false}, {"idx": 458, "text": "**【众人反应】**", "isHead": false}, {"idx": 459, "text": "- 人群哗然：", "isHead": false}, {"idx": 460, "text": "- \"江氏书院真的包揽前三了？\"", "isHead": false}, {"idx": 461, "text": "- \"而且王家一个都没进前十？\"", "isHead": false}, {"idx": 462, "text": "- \"这……这怎么可能？\"", "isHead": false}, {"idx": 463, "text": "- \"难道江山长真有绝学？\"", "isHead": false}, {"idx": 464, "text": "**【江临装逼】**", "isHead": false}, {"idx": 465, "text": "- 江临走到王世昌面前，淡淡一笑：", "isHead": false}, {"idx": 466, "text": "- \"王公子，赌约你还记得吧？\"", "isHead": false}, {"idx": 467, "text": "- 王世昌脸涨得通红，说不出话", "isHead": false}, {"idx": 468, "text": "- 江临：\"按照赌约，你们文昌书院，从今天起改名'江氏书院分号'，可对？\"", "isHead": false}, {"idx": 469, "text": "**【群众围观】**", "isHead": false}, {"idx": 470, "text": "- 周围人越聚越多", "isHead": false}, {"idx": 471, "text": "- 都在等王世昌回应", "isHead": false}, {"idx": 472, "text": "- 王世昌咬牙：\"你……你们肯定作弊了！\"", "isHead": false}, {"idx": 473, "text": "- 江临：\"作弊？考官都是官府的人，你是在质疑朝廷吗？\"", "isHead": false}, {"idx": 474, "text": "- 王世昌哑口无言", "isHead": false}, {"idx": 475, "text": "**【结尾】**", "isHead": false}, {"idx": 476, "text": "- 这时，主考官走出来", "isHead": false}, {"idx": 477, "text": "- 看到江临，主动上前：\"您就是江山长？\"", "isHead": false}, {"idx": 478, "text": "- 江临拱手：\"正是\"", "isHead": false}, {"idx": 479, "text": "- 考官：\"久仰大名！您教出的这三个学生，尤其是苏轼，文章诗词俱佳，本官想见见您\"", "isHead": false}, {"idx": 480, "text": "- 江临：\"大人谬赞\"", "isHead": false}, {"idx": 481, "text": "- 周围人群震撼：连考官都要见江山长？", "isHead": false}], [{"idx": 482, "text": "第14章：考官拜访", "isHead": true}, {"idx": 483, "text": "**【开场】**", "isHead": false}, {"idx": 484, "text": "- 当天下午，主考官带着两个副考官，来到江氏书院", "isHead": false}, {"idx": 485, "text": "- 看到破败的书院，考官们都愣了：\"就这？\"", "isHead": false}, {"idx": 486, "text": "**【寒暄】**", "isHead": false}, {"idx": 487, "text": "- 江临接待考官", "isHead": false}, {"idx": 488, "text": "- 虽然书院破，但江临谈吐不凡", "isHead": false}, {"idx": 489, "text": "- 考官开门见山：\"江山长，本官想问，您是如何在三个月内，把三个学生教到这种水平的？\"", "isHead": false}, {"idx": 490, "text": "**【江临解释】**", "isHead": false}, {"idx": 491, "text": "- 江临：\"其实很简单——因材施教，针对性训练\"", "isHead": false}, {"idx": 492, "text": "- \"苏轼灵动但散，我教他章法；曾巩工整但板，我教他灵气；苏辙年轻稚嫩，我教他稳重\"", "isHead": false}, {"idx": 493, "text": "- 考官点头：\"这三人的文章，确实各有特色\"", "isHead": false}, {"idx": 494, "text": "**【诗词讨论】**", "isHead": false}, {"idx": 495, "text": "- 考官拿出苏轼的诗：\"这首诗，意境极佳。敢问江山长，您平日如何教诗词？\"", "isHead": false}, {"idx": 496, "text": "- 江临：\"我不教技巧，只教意境。技巧是死的，意境是活的\"", "isHead": false}, {"idx": 497, "text": "- 考官：\"能否请江山长示范一首？\"", "isHead": false}, {"idx": 498, "text": "**【再次装逼】**", "isHead": false}, {"idx": 499, "text": "- 江临\"为难\"了一下，然后提笔", "isHead": false}, {"idx": 500, "text": "- 写下一首诗（从万卷书库调的）", "isHead": false}, {"idx": 501, "text": "- 考官看完，震撼：\"江山长大才！\"", "isHead": false}, {"idx": 502, "text": "- 副考官：\"此诗若拿到考场，必是第一！\"", "isHead": false}, {"idx": 503, "text": "**【邀请】**", "isHead": false}, {"idx": 504, "text": "- 考官：\"江山长，您可愿来县学任教？本官可向上举荐\"", "isHead": false}, {"idx": 505, "text": "- 江临婉拒：\"多谢大人美意，但学生更愿在自己的书院教学\"", "isHead": false}, {"idx": 506, "text": "- 考官：\"那可惜了。不过本官会向上禀报，推荐您的学生\"", "isHead": false}, {"idx": 507, "text": "**【考官离开】**", "isHead": false}, {"idx": 508, "text": "- 考官走时，对江临极为客气", "isHead": false}, {"idx": 509, "text": "- 门外已经围了一圈百姓，都想看看考官来干什么", "isHead": false}, {"idx": 510, "text": "- 看到考官对江临如此恭敬，都震惊了", "isHead": false}, {"idx": 511, "text": "**【结尾】**", "isHead": false}, {"idx": 512, "text": "- 考官走后，三个学生跑出来", "isHead": false}, {"idx": 513, "text": "- 苏轼：\"先生，我们真的包揽前三了！\"", "isHead": false}, {"idx": 514, "text": "- 江临微笑：\"意料之中\"", "isHead": false}, {"idx": 515, "text": "- 苏辙：\"那王家……\"", "isHead": false}, {"idx": 516, "text": "- 江临：\"明天，他们就会上门履行赌约\"", "isHead": false}], [{"idx": 517, "text": "第15章：打脸收尾", "isHead": true}, {"idx": 518, "text": "**【开场】**", "isHead": false}, {"idx": 519, "text": "- 次日，王家老太爷亲自来书院", "isHead": false}, {"idx": 520, "text": "- 带着王世昌，还有一群家仆", "isHead": false}, {"idx": 521, "text": "- 脸色难看", "isHead": false}, {"idx": 522, "text": "**【履行赌约】**", "isHead": false}, {"idx": 523, "text": "- 王老太爷进门，先是沉默，然后叹气：", "isHead": false}, {"idx": 524, "text": "- \"江山长，老朽技不如人，愿赌服输\"", "isHead": false}, {"idx": 525, "text": "- 拿出早就准备好的\"契书\"：\"从今日起，文昌书院改名'江氏书院润州分院'\"", "isHead": false}, {"idx": 526, "text": "**【江临不收】**", "isHead": false}, {"idx": 527, "text": "- 江临却摆手：\"王老太爷，书院我不要\"", "isHead": false}, {"idx": 528, "text": "- 王老太爷一愣：\"那……\"", "isHead": false}, {"idx": 529, "text": "- 江临：\"但我有一个条件\"", "isHead": false}, {"idx": 530, "text": "**【提条件】**", "isHead": false}, {"idx": 531, "text": "- 江临：\"你们书院以后印的书，必须有一半是平价卖给寒门子弟的\"", "isHead": false}, {"idx": 532, "text": "- \"不能只为了赚钱，要为天下读书人着想\"", "isHead": false}, {"idx": 533, "text": "- 王老太爷震撼：\"江山长大义！\"", "isHead": false}, {"idx": 534, "text": "- 周围围观的百姓也纷纷叫好", "isHead": false}, {"idx": 535, "text": "**【王家认输】**", "isHead": false}, {"idx": 536, "text": "- 王老太爷对江临拱手：\"老朽今日才知道，什么叫真正的教育家\"", "isHead": false}, {"idx": 537, "text": "- \"以后若有不懂的，还望江山长不吝赐教\"", "isHead": false}, {"idx": 538, "text": "- 江临：\"王老太爷客气了\"", "isHead": false}, {"idx": 539, "text": "**【债主来了】**", "isHead": false}, {"idx": 540, "text": "- 就在此时，债主王胖子也来了", "isHead": false}, {"idx": 541, "text": "- 看到这场景，愣住了", "isHead": false}, {"idx": 542, "text": "- 江临：\"王掌柜，五百贯债，我这就还你\"", "isHead": false}, {"idx": 543, "text": "- 拿出银票（哪来的？三个学生得了奖金，凑的）", "isHead": false}, {"idx": 544, "text": "- 王胖子接过钱，灰溜溜走了", "isHead": false}, {"idx": 545, "text": "**【书院起死回生】**", "isHead": false}, {"idx": 546, "text": "- 当天，润州城里传遍了：", "isHead": false}, {"idx": 547, "text": "- 江氏书院三个学生包揽前三", "isHead": false}, {"idx": 548, "text": "- 江山长大义，不要王家书院，只要求平价卖书", "isHead": false}, {"idx": 549, "text": "- 连考官都来拜访江山长", "isHead": false}, {"idx": 550, "text": "- 无数家长带着孩子来书院求学", "isHead": false}, {"idx": 551, "text": "- 江临只收了五个：\"宁缺毋滥\"", "isHead": false}, {"idx": 552, "text": "**【结尾场景】**", "isHead": false}, {"idx": 553, "text": "- 夜晚，书院终于安静下来", "isHead": false}, {"idx": 554, "text": "- 江临站在院中，看着修好的墙壁（王家赔偿的）", "isHead": false}, {"idx": 555, "text": "- 苏轼走过来：\"先生，我们真的做到了\"", "isHead": false}, {"idx": 556, "text": "- 江临：\"这只是开始。县试只是小试牛刀，接下来是府试，然后是京师会试\"", "isHead": false}, {"idx": 557, "text": "- 苏轼：\"学生一定不辜负先生！\"", "isHead": false}, {"idx": 558, "text": "- 江临望向远方：\"我的目标可不止是教出几个秀才……我要教出的，是能改变这个国家的人\"", "isHead": false}, {"idx": 559, "text": "**【镜头拉远】**", "isHead": false}, {"idx": 560, "text": "- 破败的书院已经焕然一新", "isHead": false}, {"idx": 561, "text": "- 门口挂上了新匾：\"江氏书院\"", "isHead": false}, {"idx": 562, "text": "- 月光下，四个人的影子拉得很长", "isHead": false}, {"idx": 563, "text": "**【第一卷终】**", "isHead": false}, {"idx": 564, "text": "🎯 第一卷核心爽点总结", "isHead": false}, {"idx": 565, "text": "1. **开局即丧**：破产书院+债主逼债+世家嘲讽（情绪压抑）", "isHead": false}, {"idx": 566, "text": "2. **收徒装逼**：\"为天地立心\"名言+收三大历史名人（第一波爽）", "isHead": false}, {"idx": 567, "text": "3. **立赌约**：1赔50的豪赌（拉满期待）", "isHead": false}, {"idx": 568, "text": "4. **速成法**：八股文模板+诗词降维打击（展示金手指）", "isHead": false}, {"idx": 569, "text": "5. **县试碾压**：包揽前三+王家惨败（第二波爽）", "isHead": false}, {"idx": 570, "text": "6. **考官认可**：主考官拜访+再次装逼（社会认可）", "isHead": false}, {"idx": 571, "text": "7. **打脸收尾**：王家履行赌约+主角大义（格局拉满）", "isHead": false}, {"idx": 572, "text": "**节奏控制**：", "isHead": false}, {"idx": 573, "text": "- 前3章：建立矛盾（压抑）", "isHead": false}, {"idx": 574, "text": "- 4-10章：训练过程（期待）", "isHead": false}, {"idx": 575, "text": "- 11-15章：考试打脸（爽！）", "isHead": false}]]}], "prompts": [{"id": "P1", "name": "提示词 1 · 极简纯正向版", "instruction": "你是一名经验丰富的历史爽文连载作者。现在请根据附在最后的《总大纲》，写出【第一卷：山穷水尽】整卷（第 1 章～第 15 章）的逐章细纲。\n\n写这份细纲只有三个核心要求：\n1. **完全按正文从头到尾的行文顺序写**：每一章从开场第一个画面和动作起头，顺着人物进场、开口说话、主角心里的实在念头、双方你一言我一语的交锋，一步步推到章尾最后一句话或悬念停住。整卷只输出第 1 章到第 15 章的章节标题与内容，章内不要加【开场】【转折】这类小节标签，章末和卷末也不要写任何重点语句或爽点盘点。\n2. **直接用能放进小说正文的平实人话**：不管是动作、神态、对话还是江临心里的念头，全用顺口自然的日常白话写出来；大纲里提到的教学方法、诗词策论、考前训练，在细纲里直接落成具体的题目、日常物件、算账细节和人物原话。\n3. **做成简略版的正文草稿**：不要用导演讲镜头的语气，也不要用汇报总结的语气，就像正式动笔前顺手捋一遍缩写版故事。每章大约 250～400 字，分成 4～5 个自然小段顺着往下写。第 1 章到第 15 章每一章（包括中段第 6～10 章的特训和备考）都要保持同样的详细程度，每一章都有独立的具体小事、现场对话和章尾钩子，绝不把几章合并或缩成几句梗概。\n\n### 第一卷 15 章排章范围说明\n总大纲原稿里第一卷粗标的章号跨度较宽，本次请统一排为 **第 1 章～第 15 章**：从开局破院欠债五百贯债主上门、收下苏轼苏辙曾巩三名学生、与王家文昌书院签下三个月县试赌约，到闭门特训（文章破题章法、诗词点拨、治国策论、模拟考与考前心态调整），再到县试实考、放榜包揽前三打脸王家、主考官登门拜访、王家上门履约（不要文昌书院只要求一半印书平价卖给寒门、还清五百贯欠债、书院翻新只收五名新学生）收尾。钱多多办书坊留到第二卷，本卷不写。\n\n请直接从 `## 第1章：...` 开始输出，一直写到 `## 第15章：...` 结束。", "fullText": "你是一名经验丰富的历史爽文连载作者。现在请根据附在最后的《总大纲》，写出【第一卷：山穷水尽】整卷（第 1 章～第 15 章）的逐章细纲。\n\n写这份细纲只有三个核心要求：\n1. **完全按正文从头到尾的行文顺序写**：每一章从开场第一个画面和动作起头，顺着人物进场、开口说话、主角心里的实在念头、双方你一言我一语的交锋，一步步推到章尾最后一句话或悬念停住。整卷只输出第 1 章到第 15 章的章节标题与内容，章内不要加【开场】【转折】这类小节标签，章末和卷末也不要写任何重点语句或爽点盘点。\n2. **直接用能放进小说正文的平实人话**：不管是动作、神态、对话还是江临心里的念头，全用顺口自然的日常白话写出来；大纲里提到的教学方法、诗词策论、考前训练，在细纲里直接落成具体的题目、日常物件、算账细节和人物原话。\n3. **做成简略版的正文草稿**：不要用导演讲镜头的语气，也不要用汇报总结的语气，就像正式动笔前顺手捋一遍缩写版故事。每章大约 250～400 字，分成 4～5 个自然小段顺着往下写。第 1 章到第 15 章每一章（包括中段第 6～10 章的特训和备考）都要保持同样的详细程度，每一章都有独立的具体小事、现场对话和章尾钩子，绝不把几章合并或缩成几句梗概。\n\n### 第一卷 15 章排章范围说明\n总大纲原稿里第一卷粗标的章号跨度较宽，本次请统一排为 **第 1 章～第 15 章**：从开局破院欠债五百贯债主上门、收下苏轼苏辙曾巩三名学生、与王家文昌书院签下三个月县试赌约，到闭门特训（文章破题章法、诗词点拨、治国策论、模拟考与考前心态调整），再到县试实考、放榜包揽前三打脸王家、主考官登门拜访、王家上门履约（不要文昌书院只要求一半印书平价卖给寒门、还清五百贯欠债、书院翻新只收五名新学生）收尾。钱多多办书坊留到第二卷，本卷不写。\n\n请直接从 `## 第1章：...` 开始输出，一直写到 `## 第15章：...` 结束。\n\n---\n\n# 《大宋：只教宰相》最终大纲\n\n**核心标签**：历史穿越 | 教父流 | 装逼打脸 | 学生成材 | 权谋博弈 | 技术碾压\n\n---\n\n## 📘 基础设定\n\n### 主角信息\n- **姓名**：江临\n- **身份**：润州（今镇江）城外破落书院山长，穿越前是中文系大学老师+历史爱好者\n- **年龄**：穿越时28岁\n- **金手指**：【万卷书库】\n  - **第一形态**（0-40万字）：知识库模式，可搜索后世诗词、策论、技术资料\n  - **第二形态**（40-80万字）：智能推演模式，输入问题+条件，系统给出多种方案+利弊分析\n  - **第三形态**（80万字后）：主角脱离系统，凭自身智慧决策\n\n### 时间线\n- **起点**：宋仁宗嘉祐元年（1056年）\n- **关键节点**：\n  - 嘉祐二年（1057）：科举大年，苏轼等人高中\n  - 嘉祐八年（1063）：仁宗崩，英宗即位\n  - 治平四年（1067）：英宗崩，神宗即位\n  - 熙宁二年（1069）：王安石变法\n  - 元丰八年（1085）：神宗崩（可作为Part A终点）\n\n### 核心人物\n**学生梯队**：\n- **第一梯队**（嘉祐年间）：苏轼、苏辙、曾巩、王安石（虚构他们短暂在润州）\n- **第二梯队**（英宗-神宗初期）：虚构学生+少量历史人物（如章惇、吕惠卿等）\n- **第三梯队**（神宗中后期）：下一代储备人才\n\n**特殊配角**：\n- **钱多多**（钱永昌）：主角的商业白手套，管理所有产业\n- **欧阳修**：主角的伯乐，第一个发现主角价值的朝廷大佬\n- **宋神宗**：少年时期就与主角结缘，继位后成为最大支持者\n\n---\n\n## 📖 Phase 1：破局与原始积累（前期·0-30万字）\n\n**关键词**：开局即丧 → 收徒装逼 → 县城扬名 → 府城震动\n\n### 【第一卷：山穷水尽】（0-5万字）\n\n#### 黄金三章（前3000字）\n\n**第1章：破庙危机**\n- **开局**：江临穿越三天，接手的书院只剩3个学生，还欠债主500贯\n- **矛盾激化**：\n  - 债主上门：\"三日内还钱，否则拆书院抵债！\"\n  - 本地世家子弟路过嘲笑：\"这破庙还能撑多久？\"\n  - 对比镜头：城内\"文昌书院\"门庭若市，江临的书院门可罗雀\n- **人物状态**：江临站在破败的书院门口，看着账本发愁\n- **结尾钩子**：三个学生走进来，为首的少年说：\"先生，我们不会走的\"\n\n**第2章：天才学生**\n- **学生身份揭晓**：\n  - 为首少年叫苏轼（16岁），还有弟弟苏辙（14岁）\n  - 第三个学生叫曾巩（18岁）\n  - 设定理由：他们随父辈来江南游学，暂住润州\n- **金手指初显**：\n  - 苏轼问了个刁钻问题：\"先生，何为真正的读书？\"\n  - 江临随口用\"为天地立心，为生民立命\"（张载名言）+现代教育理念回答\n  - 三人震撼，当场跪拜：\"先生大才，学生愿终身追随！\"\n- **系统提示**：【万卷书库已激活，当前模式：知识检索】\n- **结尾**：江临立flag：\"三个月后县试，你们若拿不到前三，我自动关闭书院\"\n\n**第3章：军令状**\n- **世家挑衅**：润州首富王家的公子听说后，带人来书院嘲讽\n  - \"就你这破庙，能教出什么东西？\"\n  - \"我王家的文昌书院，去年县试前十占了八个！\"\n- **江临应战**：\n  - 冷静回应：\"三个月后，县试前三全是我的学生，你王家一个进不了前十\"\n  - 王公子大怒：\"好！若你输了，书院归我王家！若我输了……\"\n  - 江临：\"若你输了，你王家的文昌书院改名'江氏书院分号'，如何？\"\n  - 王公子咬牙答应（他认为必胜）\n- **全城轰动**：赌约传遍润州，众人都等着看江临笑话\n- **结尾**：江临关上书院大门，对三个学生说：\"从今天起，我教你们真正的科举之道\"\n\n#### 第一波装逼：科举速成法（5-10万字）\n\n**第4-15章：魔鬼特训**\n- **教学方式震撼学生**：\n  - 江临拿出\"八股文万能模板\"（结合后世科举研究+【万卷书库】资料）\n  - 教\"答题技巧\"而非死记硬背：\"考官想看什么，你就写什么\"\n  - 拿出历年真题（从系统调出历史上的考题）做模拟训练\n- **诗词碾压**：\n  - 苏轼问：\"先生，如何才能写出传世诗词？\"\n  - 江临随手写下《水调歌头·明月几时有》（提前抄苏轼的诗）\n  - 苏轼震撼到跪地：\"此诗若出，必传千古！\"\n  - 江临：\"这是你未来会写出的诗，我只是提前看到了\"（装神秘）\n- **策论降维打击**：\n  - 教授\"治国理政\"不讲空话，用现代政治经济学框架\n  - 曾巩：\"先生所授，比我十年苦读收获还多！\"\n- **侧面烘托**：三人每天苦读到深夜，邻居路过都说\"这书院有鬼火\"（其实是他们挑灯夜读）\n\n**第16-20章：县试横扫**\n- **考试日**：全城士子云集，王家公子带着\"必胜\"心态赴考\n- **题目刁钻**：考官出了个偏题，大部分考生懵了\n- **主角学生碾压**：\n  - 苏轼、苏辙、曾巩三人答题行云流水\n  - 用的全是江临教的\"模板\"+惊艳诗词\n  - 考官当场拍案：\"这三篇文章，气象宏大，绝非凡品！\"\n- **放榜日**：\n  - 苏轼第一，苏辙第二，曾巩第三\n  - 王家公子排名十三（连前十都没进）\n  - 全城震动：\"那个破书院……居然赢了？！\"\n\n**第21-25章：打脸收尾**\n- **王家履行赌约**：\n  - 王公子带着父亲上门谢罪\n  - 江临不要文昌书院，只提要求：\"以后你们书院印的书，必须有一半是平价卖给寒门子弟\"\n  - 王家震撼：\"先生大义！\"\n  - 群众反应：\"江先生不为钱财，只为教育，真君子也！\"\n- **书院爆火**：\n  - 润州士绅争相把孩子送来\n  - 江临高冷拒绝大部分：\"我只收有缘人\"（保持逼格）\n  - 只收了5个新学生（为第二梯队埋伏笔）\n- **第一个产业诞生**（注：留作第二卷开端）：\n  - 一个落魄商人钱永昌（后来的钱多多）上门求见，筹办\"江氏书坊\"\n\n---\n\n### 【后续卷走向概览（供把控全书人物与伏笔基调）】\n- **第二卷：名动江南**：府试再霸榜 → 欧阳修微服访润州，江临写出《秋声赋》赠其署名 → 婉拒仁宗召见，专注教书。\n- **第三卷：科举神话**：嘉祐二年进京赶考赠三锦囊 → 苏轼苏辙曾巩高中 → 改良造纸坊 → 知州送匾。\n- **Phase 2（第四～六卷）**：进京建嵩山别业、琉璃厂、英宗朝濮议过渡、结缘少年神宗成帝师、王安石变法中不站队提监察试点与海贸增量。\n- **Phase 3（第七～九卷）**：脱离系统凭自身智慧定政绩考核制、练兵钢铁钱庄改革、受封文宣公仍一生未仕，桃李满朝堂。"}, {"id": "P2", "name": "提示词 2 · 正反微样板锚定版", "instruction": "你是一名经验丰富的历史爽文连载作者。请根据附在最后的《总大纲》，写出【第一卷：山穷水尽】整卷（第 1 章～第 15 章）的逐章细纲。\n\n### 核心写法要求\n我们要的细纲，既不是导演分镜剧本，也不是剧情总结汇报，而是**按小说正文的先后顺序、直接用正文平实人话简略写出来的“缩写版故事草稿”**。请严格对齐下面的语态对比（示例为无关题材，仅示范语感与详略度）：\n\n❌ **不要的导演/总结腔写法**：\n> **【开场】** 镜头从热闹长街摇到破酒馆。林掌柜看账本发愁，内心OS：“穿越三天欠了一屁股债”。\n> **【挑衅】** 对门酒楼少东家路过嘲讽（拉满压抑感），提出低价收购铺面（展示反派嚣张）。\n> **【重点语句】** ……\n\n✅ **我们要的“按行文顺序+正文用词+简略草稿”写法**：\n> 城西巷子尽头的老酒馆掉了半扇门板。林掌柜坐在柜台后翻着账册直叹气——穿过来才三天，酒缸见了底，还欠着米行八十两银子，明早就是最后期限。\n> 门板被人一脚踹响，米行刘掌柜带两个伙计堵在门口拍桌子：“明早见不到现银，我就搬空你家酒窖抵账！”林掌柜赔笑求宽限两日，刘掌柜冷哼一声摔门走了。\n> 对门醉仙楼的少东家骑马路过，勒住缰绳笑话他：“林掌柜，趁早把铺子折价卖给我爹，免得明儿被人扔到大街上。”林掌柜攥着账册没接茬，等那群人走远，后厨帘子忽然掀开，两个小学徒拎着酒勺走出来说：“掌柜的，咱不走，今夜把新酒蒸出来！”\n\n请按上面 ✅ 的语态写满整卷 15 章：\n1. **无标签顺推**：每章 `## 第X章：章名` 下直接分 4～5 个自然小段顺着写，从章首动作一路推到章尾最后一句台词或悬念，不加 `【】` 小标题、不写章末重点语句或卷末总结。\n2. **句句皆可进正文**：动作、对话、江临心里的吐槽念头直接用自然白话写出，大纲里的抽象概念（答题套路、诗词策论、模拟训练）直接落成具体的题目、物件和原话，不加括号批注。\n3. **中段绝不缩水**：每章稳定在 250～400 字；第 6～10 章的特训备考必须一章写透一件独立小事和师徒现场互动，保持与前 3 章完全一致的详略度，绝不合并或缩成几句梗概。\n\n### 第一卷 15 章排章范围说明\n统一排为 **第 1 章～第 15 章**：从破院欠债五百贯债主逼门、收苏轼苏辙曾巩、与王家文昌书院签三个月县试赌约，到闭门特训（文章破题章法、诗词点拨、治国策论、模拟考与考前调整），再到县试实考、放榜包揽前三打脸王家、主考官登门拜访、王家上门履约（不要书院只要求一半印书平价卖寒门、还清欠债、书院翻新只收五名新学生）收尾。钱多多办书坊留到第二卷，本卷不写。\n\n请直接从 `## 第1章：...` 开始输出到 `## 第15章：...`。", "fullText": "你是一名经验丰富的历史爽文连载作者。请根据附在最后的《总大纲》，写出【第一卷：山穷水尽】整卷（第 1 章～第 15 章）的逐章细纲。\n\n### 核心写法要求\n我们要的细纲，既不是导演分镜剧本，也不是剧情总结汇报，而是**按小说正文的先后顺序、直接用正文平实人话简略写出来的“缩写版故事草稿”**。请严格对齐下面的语态对比（示例为无关题材，仅示范语感与详略度）：\n\n❌ **不要的导演/总结腔写法**：\n> **【开场】** 镜头从热闹长街摇到破酒馆。林掌柜看账本发愁，内心OS：“穿越三天欠了一屁股债”。\n> **【挑衅】** 对门酒楼少东家路过嘲讽（拉满压抑感），提出低价收购铺面（展示反派嚣张）。\n> **【重点语句】** ……\n\n✅ **我们要的“按行文顺序+正文用词+简略草稿”写法**：\n> 城西巷子尽头的老酒馆掉了半扇门板。林掌柜坐在柜台后翻着账册直叹气——穿过来才三天，酒缸见了底，还欠着米行八十两银子，明早就是最后期限。\n> 门板被人一脚踹响，米行刘掌柜带两个伙计堵在门口拍桌子：“明早见不到现银，我就搬空你家酒窖抵账！”林掌柜赔笑求宽限两日，刘掌柜冷哼一声摔门走了。\n> 对门醉仙楼的少东家骑马路过，勒住缰绳笑话他：“林掌柜，趁早把铺子折价卖给我爹，免得明儿被人扔到大街上。”林掌柜攥着账册没接茬，等那群人走远，后厨帘子忽然掀开，两个小学徒拎着酒勺走出来说：“掌柜的，咱不走，今夜把新酒蒸出来！”\n\n请按上面 ✅ 的语态写满整卷 15 章：\n1. **无标签顺推**：每章 `## 第X章：章名` 下直接分 4～5 个自然小段顺着写，从章首动作一路推到章尾最后一句台词或悬念，不加 `【】` 小标题、不写章末重点语句或卷末总结。\n2. **句句皆可进正文**：动作、对话、江临心里的吐槽念头直接用自然白话写出，大纲里的抽象概念（答题套路、诗词策论、模拟训练）直接落成具体的题目、物件和原话，不加括号批注。\n3. **中段绝不缩水**：每章稳定在 250～400 字；第 6～10 章的特训备考必须一章写透一件独立小事和师徒现场互动，保持与前 3 章完全一致的详略度，绝不合并或缩成几句梗概。\n\n### 第一卷 15 章排章范围说明\n统一排为 **第 1 章～第 15 章**：从破院欠债五百贯债主逼门、收苏轼苏辙曾巩、与王家文昌书院签三个月县试赌约，到闭门特训（文章破题章法、诗词点拨、治国策论、模拟考与考前调整），再到县试实考、放榜包揽前三打脸王家、主考官登门拜访、王家上门履约（不要书院只要求一半印书平价卖寒门、还清欠债、书院翻新只收五名新学生）收尾。钱多多办书坊留到第二卷，本卷不写。\n\n请直接从 `## 第1章：...` 开始输出到 `## 第15章：...`。\n\n---\n\n# 《大宋：只教宰相》最终大纲\n\n**核心标签**：历史穿越 | 教父流 | 装逼打脸 | 学生成材 | 权谋博弈 | 技术碾压\n\n---\n\n## 📘 基础设定\n\n### 主角信息\n- **姓名**：江临\n- **身份**：润州（今镇江）城外破落书院山长，穿越前是中文系大学老师+历史爱好者\n- **年龄**：穿越时28岁\n- **金手指**：【万卷书库】\n  - **第一形态**（0-40万字）：知识库模式，可搜索后世诗词、策论、技术资料\n  - **第二形态**（40-80万字）：智能推演模式，输入问题+条件，系统给出多种方案+利弊分析\n  - **第三形态**（80万字后）：主角脱离系统，凭自身智慧决策\n\n### 时间线\n- **起点**：宋仁宗嘉祐元年（1056年）\n- **关键节点**：\n  - 嘉祐二年（1057）：科举大年，苏轼等人高中\n  - 嘉祐八年（1063）：仁宗崩，英宗即位\n  - 治平四年（1067）：英宗崩，神宗即位\n  - 熙宁二年（1069）：王安石变法\n  - 元丰八年（1085）：神宗崩（可作为Part A终点）\n\n### 核心人物\n**学生梯队**：\n- **第一梯队**（嘉祐年间）：苏轼、苏辙、曾巩、王安石（虚构他们短暂在润州）\n- **第二梯队**（英宗-神宗初期）：虚构学生+少量历史人物（如章惇、吕惠卿等）\n- **第三梯队**（神宗中后期）：下一代储备人才\n\n**特殊配角**：\n- **钱多多**（钱永昌）：主角的商业白手套，管理所有产业\n- **欧阳修**：主角的伯乐，第一个发现主角价值的朝廷大佬\n- **宋神宗**：少年时期就与主角结缘，继位后成为最大支持者\n\n---\n\n## 📖 Phase 1：破局与原始积累（前期·0-30万字）\n\n**关键词**：开局即丧 → 收徒装逼 → 县城扬名 → 府城震动\n\n### 【第一卷：山穷水尽】（0-5万字）\n\n#### 黄金三章（前3000字）\n\n**第1章：破庙危机**\n- **开局**：江临穿越三天，接手的书院只剩3个学生，还欠债主500贯\n- **矛盾激化**：\n  - 债主上门：\"三日内还钱，否则拆书院抵债！\"\n  - 本地世家子弟路过嘲笑：\"这破庙还能撑多久？\"\n  - 对比镜头：城内\"文昌书院\"门庭若市，江临的书院门可罗雀\n- **人物状态**：江临站在破败的书院门口，看着账本发愁\n- **结尾钩子**：三个学生走进来，为首的少年说：\"先生，我们不会走的\"\n\n**第2章：天才学生**\n- **学生身份揭晓**：\n  - 为首少年叫苏轼（16岁），还有弟弟苏辙（14岁）\n  - 第三个学生叫曾巩（18岁）\n  - 设定理由：他们随父辈来江南游学，暂住润州\n- **金手指初显**：\n  - 苏轼问了个刁钻问题：\"先生，何为真正的读书？\"\n  - 江临随口用\"为天地立心，为生民立命\"（张载名言）+现代教育理念回答\n  - 三人震撼，当场跪拜：\"先生大才，学生愿终身追随！\"\n- **系统提示**：【万卷书库已激活，当前模式：知识检索】\n- **结尾**：江临立flag：\"三个月后县试，你们若拿不到前三，我自动关闭书院\"\n\n**第3章：军令状**\n- **世家挑衅**：润州首富王家的公子听说后，带人来书院嘲讽\n  - \"就你这破庙，能教出什么东西？\"\n  - \"我王家的文昌书院，去年县试前十占了八个！\"\n- **江临应战**：\n  - 冷静回应：\"三个月后，县试前三全是我的学生，你王家一个进不了前十\"\n  - 王公子大怒：\"好！若你输了，书院归我王家！若我输了……\"\n  - 江临：\"若你输了，你王家的文昌书院改名'江氏书院分号'，如何？\"\n  - 王公子咬牙答应（他认为必胜）\n- **全城轰动**：赌约传遍润州，众人都等着看江临笑话\n- **结尾**：江临关上书院大门，对三个学生说：\"从今天起，我教你们真正的科举之道\"\n\n#### 第一波装逼：科举速成法（5-10万字）\n\n**第4-15章：魔鬼特训**\n- **教学方式震撼学生**：\n  - 江临拿出\"八股文万能模板\"（结合后世科举研究+【万卷书库】资料）\n  - 教\"答题技巧\"而非死记硬背：\"考官想看什么，你就写什么\"\n  - 拿出历年真题（从系统调出历史上的考题）做模拟训练\n- **诗词碾压**：\n  - 苏轼问：\"先生，如何才能写出传世诗词？\"\n  - 江临随手写下《水调歌头·明月几时有》（提前抄苏轼的诗）\n  - 苏轼震撼到跪地：\"此诗若出，必传千古！\"\n  - 江临：\"这是你未来会写出的诗，我只是提前看到了\"（装神秘）\n- **策论降维打击**：\n  - 教授\"治国理政\"不讲空话，用现代政治经济学框架\n  - 曾巩：\"先生所授，比我十年苦读收获还多！\"\n- **侧面烘托**：三人每天苦读到深夜，邻居路过都说\"这书院有鬼火\"（其实是他们挑灯夜读）\n\n**第16-20章：县试横扫**\n- **考试日**：全城士子云集，王家公子带着\"必胜\"心态赴考\n- **题目刁钻**：考官出了个偏题，大部分考生懵了\n- **主角学生碾压**：\n  - 苏轼、苏辙、曾巩三人答题行云流水\n  - 用的全是江临教的\"模板\"+惊艳诗词\n  - 考官当场拍案：\"这三篇文章，气象宏大，绝非凡品！\"\n- **放榜日**：\n  - 苏轼第一，苏辙第二，曾巩第三\n  - 王家公子排名十三（连前十都没进）\n  - 全城震动：\"那个破书院……居然赢了？！\"\n\n**第21-25章：打脸收尾**\n- **王家履行赌约**：\n  - 王公子带着父亲上门谢罪\n  - 江临不要文昌书院，只提要求：\"以后你们书院印的书，必须有一半是平价卖给寒门子弟\"\n  - 王家震撼：\"先生大义！\"\n  - 群众反应：\"江先生不为钱财，只为教育，真君子也！\"\n- **书院爆火**：\n  - 润州士绅争相把孩子送来\n  - 江临高冷拒绝大部分：\"我只收有缘人\"（保持逼格）\n  - 只收了5个新学生（为第二梯队埋伏笔）\n- **第一个产业诞生**（注：留作第二卷开端）：\n  - 一个落魄商人钱永昌（后来的钱多多）上门求见，筹办\"江氏书坊\"\n\n---\n\n### 【后续卷走向概览（供把控全书人物与伏笔基调）】\n- **第二卷：名动江南**：府试再霸榜 → 欧阳修微服访润州，江临写出《秋声赋》赠其署名 → 婉拒仁宗召见，专注教书。\n- **第三卷：科举神话**：嘉祐二年进京赶考赠三锦囊 → 苏轼苏辙曾巩高中 → 改良造纸坊 → 知州送匾。\n- **Phase 2（第四～六卷）**：进京建嵩山别业、琉璃厂、英宗朝濮议过渡、结缘少年神宗成帝师、王安石变法中不站队提监察试点与海贸增量。\n- **Phase 3（第七～九卷）**：脱离系统凭自身智慧定政绩考核制、练兵钢铁钱庄改革、受封文宣公仍一生未仕，桃李满朝堂。"}, {"id": "P3", "name": "提示词 3 · 去策划词+防缩水护栏版", "instruction": "你是一名经验丰富的历史爽文连载作者。现在请根据附在最后的《总大纲》，写出【第一卷：山穷水尽】整卷（第 1 章～第 15 章）的逐章细纲。\n\n### 一、细纲语感与行文规范\n这份细纲将直接喂给下游模型扩写正文，因此细纲本身的语序和用词必须已经像一篇“简略版的小说正文”：\n1. **严格按小说行文先后写**：每章从开场第一幕画面起笔，按时间先后写清谁出场、做了什么动作、嘴里说了哪句原话、江临心里闪过什么大白话念头、对方怎么顶回来，直到章尾最后一句钩子收住。每章分 4～5 个自然段，每章约 250～400 字。\n2. **把大纲策划词全部翻成现场人话**：总大纲里带有不少策划概括词（如“八股万能模板”“现代政治经济学框架”“诗词碾压”“装神秘”“侧面烘托”“保持逼格”“蒙太奇”）。写细纲时，绝不能把这些概括词抄进去，必须当场落地成宋朝书院里具体的题目、算账数字、日常动作和师徒对白。\n3. **清零导演腔与总结腔**：全文不出现分镜词（镜头、远景近景、画面切到、定格、拉远）、不写“内心OS”标签（直接写江临心想什么）、不用小括号写剧本批注或原因解释、不加 `【开场】` 类小标题、不附带任何“重点语句”或“爽点总结”。\n\n### 二、第一卷 15 章结构与防中段偷懒要求\n本次统一排为 **第 1 章～第 15 章**（钱多多办书坊留作第二卷，本卷不写）：\n- **前段立局（约第 1～3 章）**：债主逼讨五百贯与世家羞辱 → 认出苏轼苏辙曾巩三名少年、激活【万卷书库】道出张载四句立心之言收徒立军令状 → 测底子、王家上门挑衅并签下三个月县试一赔五十赌约。\n- **中段特训（约第 4～10 章，严禁缩成流水账梗概）**：7 章必须章章有独立的具体事件、师徒碰撞与章尾小钩子——例如拆解考官心思与破题章法、拿《水调歌头》等名篇震住苏轼立规矩、拿地方赈灾/漕运实账骂醒空谈策论、第一次限时模考全员翻车挨训、夜读灯火引街坊议论与王家派人打探、第三次模考脱胎换骨与苏轼曾巩考前怯场调教、临考前夜封锦囊定军心（可按顺畅节奏微调各章切分，但第 6～10 章每章篇幅必须与第 1～3 章同等饱满）。\n- **后段爆发收官（约第 11～15 章）**：县试首场经义策问与次场咏秋诗词实考、考官巡场与阅卷震动、县学门口放榜包揽前三当众打脸王家、主考官亲访破院试才与江临婉拒县学任教、王家登门履约（江临退回书院契书只求一半印书平价卖寒门、当场还清五百贯旧债、门庭若市只挑五名新学生）收尾。\n\n请直接从 `## 第1章：...` 开始输出，写完 `## 第15章：...` 即止。", "fullText": "你是一名经验丰富的历史爽文连载作者。现在请根据附在最后的《总大纲》，写出【第一卷：山穷水尽】整卷（第 1 章～第 15 章）的逐章细纲。\n\n### 一、细纲语感与行文规范\n这份细纲将直接喂给下游模型扩写正文，因此细纲本身的语序和用词必须已经像一篇“简略版的小说正文”：\n1. **严格按小说行文先后写**：每章从开场第一幕画面起笔，按时间先后写清谁出场、做了什么动作、嘴里说了哪句原话、江临心里闪过什么大白话念头、对方怎么顶回来，直到章尾最后一句钩子收住。每章分 4～5 个自然段，每章约 250～400 字。\n2. **把大纲策划词全部翻成现场人话**：总大纲里带有不少策划概括词（如“八股万能模板”“现代政治经济学框架”“诗词碾压”“装神秘”“侧面烘托”“保持逼格”“蒙太奇”）。写细纲时，绝不能把这些概括词抄进去，必须当场落地成宋朝书院里具体的题目、算账数字、日常动作和师徒对白。\n3. **清零导演腔与总结腔**：全文不出现分镜词（镜头、远景近景、画面切到、定格、拉远）、不写“内心OS”标签（直接写江临心想什么）、不用小括号写剧本批注或原因解释、不加 `【开场】` 类小标题、不附带任何“重点语句”或“爽点总结”。\n\n### 二、第一卷 15 章结构与防中段偷懒要求\n本次统一排为 **第 1 章～第 15 章**（钱多多办书坊留作第二卷，本卷不写）：\n- **前段立局（约第 1～3 章）**：债主逼讨五百贯与世家羞辱 → 认出苏轼苏辙曾巩三名少年、激活【万卷书库】道出张载四句立心之言收徒立军令状 → 测底子、王家上门挑衅并签下三个月县试一赔五十赌约。\n- **中段特训（约第 4～10 章，严禁缩成流水账梗概）**：7 章必须章章有独立的具体事件、师徒碰撞与章尾小钩子——例如拆解考官心思与破题章法、拿《水调歌头》等名篇震住苏轼立规矩、拿地方赈灾/漕运实账骂醒空谈策论、第一次限时模考全员翻车挨训、夜读灯火引街坊议论与王家派人打探、第三次模考脱胎换骨与苏轼曾巩考前怯场调教、临考前夜封锦囊定军心（可按顺畅节奏微调各章切分，但第 6～10 章每章篇幅必须与第 1～3 章同等饱满）。\n- **后段爆发收官（约第 11～15 章）**：县试首场经义策问与次场咏秋诗词实考、考官巡场与阅卷震动、县学门口放榜包揽前三当众打脸王家、主考官亲访破院试才与江临婉拒县学任教、王家登门履约（江临退回书院契书只求一半印书平价卖寒门、当场还清五百贯旧债、门庭若市只挑五名新学生）收尾。\n\n请直接从 `## 第1章：...` 开始输出，写完 `## 第15章：...` 即止。\n\n---\n\n# 《大宋：只教宰相》最终大纲\n\n**核心标签**：历史穿越 | 教父流 | 装逼打脸 | 学生成材 | 权谋博弈 | 技术碾压\n\n---\n\n## 📘 基础设定\n\n### 主角信息\n- **姓名**：江临\n- **身份**：润州（今镇江）城外破落书院山长，穿越前是中文系大学老师+历史爱好者\n- **年龄**：穿越时28岁\n- **金手指**：【万卷书库】\n  - **第一形态**（0-40万字）：知识库模式，可搜索后世诗词、策论、技术资料\n  - **第二形态**（40-80万字）：智能推演模式，输入问题+条件，系统给出多种方案+利弊分析\n  - **第三形态**（80万字后）：主角脱离系统，凭自身智慧决策\n\n### 时间线\n- **起点**：宋仁宗嘉祐元年（1056年）\n- **关键节点**：\n  - 嘉祐二年（1057）：科举大年，苏轼等人高中\n  - 嘉祐八年（1063）：仁宗崩，英宗即位\n  - 治平四年（1067）：英宗崩，神宗即位\n  - 熙宁二年（1069）：王安石变法\n  - 元丰八年（1085）：神宗崩（可作为Part A终点）\n\n### 核心人物\n**学生梯队**：\n- **第一梯队**（嘉祐年间）：苏轼、苏辙、曾巩、王安石（虚构他们短暂在润州）\n- **第二梯队**（英宗-神宗初期）：虚构学生+少量历史人物（如章惇、吕惠卿等）\n- **第三梯队**（神宗中后期）：下一代储备人才\n\n**特殊配角**：\n- **钱多多**（钱永昌）：主角的商业白手套，管理所有产业\n- **欧阳修**：主角的伯乐，第一个发现主角价值的朝廷大佬\n- **宋神宗**：少年时期就与主角结缘，继位后成为最大支持者\n\n---\n\n## 📖 Phase 1：破局与原始积累（前期·0-30万字）\n\n**关键词**：开局即丧 → 收徒装逼 → 县城扬名 → 府城震动\n\n### 【第一卷：山穷水尽】（0-5万字）\n\n#### 黄金三章（前3000字）\n\n**第1章：破庙危机**\n- **开局**：江临穿越三天，接手的书院只剩3个学生，还欠债主500贯\n- **矛盾激化**：\n  - 债主上门：\"三日内还钱，否则拆书院抵债！\"\n  - 本地世家子弟路过嘲笑：\"这破庙还能撑多久？\"\n  - 对比镜头：城内\"文昌书院\"门庭若市，江临的书院门可罗雀\n- **人物状态**：江临站在破败的书院门口，看着账本发愁\n- **结尾钩子**：三个学生走进来，为首的少年说：\"先生，我们不会走的\"\n\n**第2章：天才学生**\n- **学生身份揭晓**：\n  - 为首少年叫苏轼（16岁），还有弟弟苏辙（14岁）\n  - 第三个学生叫曾巩（18岁）\n  - 设定理由：他们随父辈来江南游学，暂住润州\n- **金手指初显**：\n  - 苏轼问了个刁钻问题：\"先生，何为真正的读书？\"\n  - 江临随口用\"为天地立心，为生民立命\"（张载名言）+现代教育理念回答\n  - 三人震撼，当场跪拜：\"先生大才，学生愿终身追随！\"\n- **系统提示**：【万卷书库已激活，当前模式：知识检索】\n- **结尾**：江临立flag：\"三个月后县试，你们若拿不到前三，我自动关闭书院\"\n\n**第3章：军令状**\n- **世家挑衅**：润州首富王家的公子听说后，带人来书院嘲讽\n  - \"就你这破庙，能教出什么东西？\"\n  - \"我王家的文昌书院，去年县试前十占了八个！\"\n- **江临应战**：\n  - 冷静回应：\"三个月后，县试前三全是我的学生，你王家一个进不了前十\"\n  - 王公子大怒：\"好！若你输了，书院归我王家！若我输了……\"\n  - 江临：\"若你输了，你王家的文昌书院改名'江氏书院分号'，如何？\"\n  - 王公子咬牙答应（他认为必胜）\n- **全城轰动**：赌约传遍润州，众人都等着看江临笑话\n- **结尾**：江临关上书院大门，对三个学生说：\"从今天起，我教你们真正的科举之道\"\n\n#### 第一波装逼：科举速成法（5-10万字）\n\n**第4-15章：魔鬼特训**\n- **教学方式震撼学生**：\n  - 江临拿出\"八股文万能模板\"（结合后世科举研究+【万卷书库】资料）\n  - 教\"答题技巧\"而非死记硬背：\"考官想看什么，你就写什么\"\n  - 拿出历年真题（从系统调出历史上的考题）做模拟训练\n- **诗词碾压**：\n  - 苏轼问：\"先生，如何才能写出传世诗词？\"\n  - 江临随手写下《水调歌头·明月几时有》（提前抄苏轼的诗）\n  - 苏轼震撼到跪地：\"此诗若出，必传千古！\"\n  - 江临：\"这是你未来会写出的诗，我只是提前看到了\"（装神秘）\n- **策论降维打击**：\n  - 教授\"治国理政\"不讲空话，用现代政治经济学框架\n  - 曾巩：\"先生所授，比我十年苦读收获还多！\"\n- **侧面烘托**：三人每天苦读到深夜，邻居路过都说\"这书院有鬼火\"（其实是他们挑灯夜读）\n\n**第16-20章：县试横扫**\n- **考试日**：全城士子云集，王家公子带着\"必胜\"心态赴考\n- **题目刁钻**：考官出了个偏题，大部分考生懵了\n- **主角学生碾压**：\n  - 苏轼、苏辙、曾巩三人答题行云流水\n  - 用的全是江临教的\"模板\"+惊艳诗词\n  - 考官当场拍案：\"这三篇文章，气象宏大，绝非凡品！\"\n- **放榜日**：\n  - 苏轼第一，苏辙第二，曾巩第三\n  - 王家公子排名十三（连前十都没进）\n  - 全城震动：\"那个破书院……居然赢了？！\"\n\n**第21-25章：打脸收尾**\n- **王家履行赌约**：\n  - 王公子带着父亲上门谢罪\n  - 江临不要文昌书院，只提要求：\"以后你们书院印的书，必须有一半是平价卖给寒门子弟\"\n  - 王家震撼：\"先生大义！\"\n  - 群众反应：\"江先生不为钱财，只为教育，真君子也！\"\n- **书院爆火**：\n  - 润州士绅争相把孩子送来\n  - 江临高冷拒绝大部分：\"我只收有缘人\"（保持逼格）\n  - 只收了5个新学生（为第二梯队埋伏笔）\n- **第一个产业诞生**（注：留作第二卷开端）：\n  - 一个落魄商人钱永昌（后来的钱多多）上门求见，筹办\"江氏书坊\"\n\n---\n\n### 【后续卷走向概览（供把控全书人物与伏笔基调）】\n- **第二卷：名动江南**：府试再霸榜 → 欧阳修微服访润州，江临写出《秋声赋》赠其署名 → 婉拒仁宗召见，专注教书。\n- **第三卷：科举神话**：嘉祐二年进京赶考赠三锦囊 → 苏轼苏辙曾巩高中 → 改良造纸坊 → 知州送匾。\n- **Phase 2（第四～六卷）**：进京建嵩山别业、琉璃厂、英宗朝濮议过渡、结缘少年神宗成帝师、王安石变法中不站队提监察试点与海贸增量。\n- **Phase 3（第七～九卷）**：脱离系统凭自身智慧定政绩考核制、练兵钢铁钱庄改革、受封文宣公仍一生未仕，桃李满朝堂。"}], "marks": {"ratings": {}, "paraMarks": {}, "notes": {}}};</script>
+  <script>
+    const LS_MARKS_KEY = 'xigang_ab_marks_v1';
+    const LS_EXTRA_KEY = 'xigang_ab_extra_items_v1';
+
+    const state = {
+      mode: 'scene',
+      sceneIdx: 0,
+      activeIdx: 0,
+      revealModel: false,
+      pkLeftId: 'ORIG',
+      pkRightId: 'A',
+      pkLayout: window.innerWidth < 560 ? 'stack' : 'side',
+      fontSizes: [15, 17, 19, 21],
+      fontStep: 1,
+      sceneNames: [],
+      items: [],
+      prompts: [],
+      activePromptIdx: 0,
+      marks: { ratings: {}, paraMarks: {}, notes: {} },
+      selectedPara: null,
+      isStaticMode: false
+    };
+
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+
+    const CN_MAP = { '零':0,'一':1,'二':2,'两':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10 };
+    function parseCnInt(s) {
+      s = (s || '').trim();
+      if (/^\d+$/.test(s)) return parseInt(s, 10);
+      if (s === '十') return 10;
+      if (s.includes('十')) {
+        const [a, b] = s.split('十');
+        const t = a ? (CN_MAP[a] || 1) : 1;
+        const o = b ? (CN_MAP[b] || 0) : 0;
+        return t * 10 + o;
+      }
+      let v = 0;
+      for (const ch of s) if (ch in CN_MAP) v = v * 10 + CN_MAP[ch];
+      return v || 1;
+    }
+
+    function clientSplitChapters(code, label, raw) {
+      const lines = raw.replace(/\r\n/g, '\n').split('\n').map(x => x.trim());
+      const groupRe = /^#{1,4}\s*.*第\s*\d+\s*[\-~～至到]\s*\d+\s*章/;
+      const headRe = /^#{0,4}\s*[*_]*第\s*(\d+|[一二三四五六七八九十两]+)\s*章(?:[：:\s—\-·]+(.*?))?[*_]*$/;
+      let paras = [], byCh = {}, curCh = 0, pending = [], maxCh = Math.max(15, state.sceneNames.length);
+
+      for (const ln of lines) {
+        if (!ln || /^[-_*]{3,}$/.test(ln)) continue;
+        if (curCh === 0 && ln.startsWith('# ') && !ln.slice(0, 8).includes('第')) continue;
+        if (groupRe.test(ln)) { pending.push(ln.replace(/^#+\s*/, '')); continue; }
+        const m = ln.match(headRe);
+        if (m) {
+          const n = parseCnInt(m[1]);
+          if (n >= 1 && n <= 60) {
+            curCh = n;
+            maxCh = Math.max(maxCh, n);
+            byCh[curCh] = byCh[curCh] || [];
+            for (const g of pending) {
+              const po = { idx: paras.length, text: '【原稿合并标题】' + g, isHead: false };
+              paras.push(po); byCh[curCh].push(po);
+            }
+            pending = [];
+            const po = { idx: paras.length, text: ln.replace(/^#+\s*/, '').trim(), isHead: true };
+            paras.push(po); byCh[curCh].push(po);
+            continue;
+          }
+        }
+        const cleaned = ln.replace(/^#+\s*/, '').trim();
+        if (curCh === 0) pending.push(cleaned);
+        else {
+          const po = { idx: paras.length, text: cleaned, isHead: false };
+          paras.push(po);
+          (byCh[curCh] = byCh[curCh] || []).push(po);
+        }
+      }
+      const scenes = [], sceneCharCounts = [];
+      for (let i = 1; i <= maxCh; i++) {
+        const list = byCh[i] || [];
+        scenes.push(list);
+        sceneCharCounts.push(list.filter(x => !x.isHead).reduce((a, b) => a + b.text.replace(/\s+/g, '').length, 0));
+      }
+      const totalChars = paras.reduce((a, b) => a + b.text.replace(/\s+/g, '').length, 0);
+      return {
+        id: code, code, model: label || `样本 ${code}`, title: '第一卷细纲',
+        charCount: totalChars, sceneCharCounts, paragraphs: paras, scenes
+      };
+    }
+
+    function labelOf(item) {
+      if (item.id === 'ORIG') return state.revealModel ? `原版 · ${item.model}` : '原版基准';
+      return state.revealModel ? `${item.code} · ${item.model}` : `样本 ${item.code}`;
+    }
+
+    function countStats(itemId) {
+      let bad = 0, good = 0;
+      const prefix = itemId + ':';
+      for (const [k, v] of Object.entries(state.marks.paraMarks || {})) {
+        if (k.startsWith(prefix)) {
+          if (v === 'bad') bad++;
+          if (v === 'good') good++;
+        }
+      }
+      return { bad, good };
+    }
+
+    function renderSceneBar() {
+      const bar = document.getElementById('sceneBar');
+      bar.style.display = state.mode === 'full' ? 'none' : 'flex';
+      bar.innerHTML = '';
+      state.sceneNames.forEach((name, idx) => {
+        const b = document.createElement('button');
+        b.className = 'scene-tab' + (idx === state.sceneIdx ? ' active' : '');
+        b.textContent = name;
+        b.onclick = () => { state.sceneIdx = idx; closeSheet(); renderAll(); };
+        bar.appendChild(b);
+      });
+    }
+
+    function renderPills() {
+      const bottom = document.getElementById('bottomBar');
+      bottom.style.display = state.mode === 'pk' ? 'none' : 'block';
+      const row = document.getElementById('pillRow');
+      row.innerHTML = '';
+      state.items.forEach((it, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'ver-pill' + (idx === state.activeIdx ? ' active' : '');
+        const r = (state.marks.ratings || {})[it.id];
+        const dotHtml = r ? `<span class="dot ${r}"></span>` : '';
+        btn.innerHTML = `${dotHtml}<span>${it.code}</span>`;
+        btn.onclick = () => {
+          state.activeIdx = idx;
+          const track = document.getElementById('carouselTrack');
+          if (track) track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+          updatePillHighlight();
+        };
+        row.appendChild(btn);
+      });
+    }
+
+    function updatePillHighlight() {
+      const pills = document.querySelectorAll('#pillRow .ver-pill');
+      pills.forEach((p, i) => p.classList.toggle('active', i === state.activeIdx));
+      const active = pills[state.activeIdx];
+      if (active) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    }
+
+    function buildParaEl(itemId, p) {
+      const key = `${itemId}:${p.idx}`;
+      const status = (state.marks.paraMarks || {})[key] || '';
+      const note = (state.marks.notes || {})[key] || '';
+      const el = document.createElement('p');
+      el.className = 'para' + (p.isHead ? ' ch-head' : '') + (status ? ' ' + status : '') +
+        (state.selectedPara && state.selectedPara.key === key ? ' selected' : '');
+      el.dataset.key = key;
+      el.textContent = p.text;
+      if (note) {
+        const sp = document.createElement('span');
+        sp.className = 'para-note';
+        sp.textContent = '批注：' + note;
+        el.appendChild(sp);
+      }
+      el.onclick = (ev) => { ev.stopPropagation(); openSheet(itemId, p.idx, el); };
+      return el;
+    }
+
+    function buildRatingBar(item) {
+      const cur = (state.marks.ratings || {})[item.id] || '';
+      const box = document.createElement('div');
+      box.className = 'rate-box';
+      const st = countStats(item.id);
+      box.innerHTML = `<span class="rate-label">整卷观感（刺 ${st.bad} · 好 ${st.good}）</span>`;
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      [['love', '可直接扩写'], ['meh', '一般'], ['nope', '导演/梗概腔']].forEach(([val, txt]) => {
+        const b = document.createElement('button');
+        b.className = cur === val ? 'active' : '';
+        b.textContent = txt;
+        b.onclick = () => {
+          state.marks.ratings = state.marks.ratings || {};
+          state.marks.ratings[item.id] = (state.marks.ratings[item.id] === val) ? '' : val;
+          saveMarks();
+          renderAll();
+        };
+        seg.appendChild(b);
+      });
+      box.appendChild(seg);
+      if (state.isStaticMode && item.id !== 'ORIG') {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'ghost-btn';
+        delBtn.style.color = 'var(--bad-border)';
+        delBtn.textContent = '删此样本';
+        delBtn.onclick = () => {
+          if (!confirm(`确定从本机浏览器移除样本 ${item.code} 吗？`)) return;
+          const extras = JSON.parse(localStorage.getItem(LS_EXTRA_KEY) || '{}');
+          delete extras[item.id];
+          localStorage.setItem(LS_EXTRA_KEY, JSON.stringify(extras));
+          state.items = state.items.filter(x => x.id !== item.id);
+          state.activeIdx = Math.max(0, Math.min(state.activeIdx, state.items.length - 1));
+          renderAll();
+        };
+        box.appendChild(delBtn);
+      }
+      return box;
+    }
+
+    function chMetaHtml(it, chIdx) {
+      const st = countStats(it.id);
+      if (state.mode === 'full') return `全卷 ${it.charCount}字 · 刺${st.bad}`;
+      const chWords = (it.sceneCharCounts && it.sceneCharCounts[chIdx]) || 0;
+      const warn = chWords < 120 ? ` <span class="warn-short">(本章仅${chWords}字)</span>` : ` · 本章${chWords}字`;
+      return `${state.sceneNames[chIdx] || ''}${warn} · 全卷${it.charCount}字 · 刺${st.bad}`;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById('stage');
+      stage.innerHTML = '';
+      document.getElementById('pkControls').style.display = state.mode === 'pk' ? 'flex' : 'none';
+
+      if (state.mode === 'pk') {
+        const wrap = document.createElement('div');
+        wrap.className = 'pk-scroll';
+        const grid = document.createElement('div');
+        grid.className = 'pk-grid' + (state.pkLayout === 'stack' ? ' stacked' : '');
+        const leftItem = state.items.find(x => x.id === state.pkLeftId) || state.items[0];
+        const rightItem = state.items.find(x => x.id === state.pkRightId) || state.items[1] || state.items[0];
+        [leftItem, rightItem].forEach(it => {
+          if (!it) return;
+          const col = document.createElement('div');
+          col.className = 'pk-col';
+          col.innerHTML = `<div class="doc-head"><h2 class="doc-title">${labelOf(it)}</h2><span class="doc-meta">${chMetaHtml(it, state.sceneIdx)}</span></div>`;
+          const list = it.scenes[state.sceneIdx] || [];
+          if (!list.length) {
+            const empty = document.createElement('p');
+            empty.className = 'para warn-short';
+            empty.textContent = '（该版本未检出本章独立内容）';
+            col.appendChild(empty);
+          } else {
+            list.forEach(p => col.appendChild(buildParaEl(it.id, p)));
+          }
+          col.appendChild(buildRatingBar(it));
+          grid.appendChild(col);
+        });
+        wrap.appendChild(grid);
+        stage.appendChild(wrap);
+        return;
+      }
+
+      const track = document.createElement('div');
+      track.className = 'carousel';
+      track.id = 'carouselTrack';
+      state.items.forEach((it) => {
+        const slide = document.createElement('section');
+        slide.className = 'slide';
+        const inner = document.createElement('div');
+        inner.className = 'slide-inner';
+        inner.innerHTML = `<div class="doc-head"><h2 class="doc-title">${labelOf(it)}</h2><span class="doc-meta">${chMetaHtml(it, state.sceneIdx)}</span></div>`;
+        const paras = state.mode === 'scene' ? (it.scenes[state.sceneIdx] || []) : it.paragraphs;
+        if (!paras.length) {
+          const empty = document.createElement('p');
+          empty.className = 'para warn-short';
+          empty.textContent = '（该版本未检出本章独立内容）';
+          inner.appendChild(empty);
+        } else {
+          paras.forEach(p => inner.appendChild(buildParaEl(it.id, p)));
+        }
+
+        if (state.mode === 'scene') {
+          const navRow = document.createElement('div');
+          navRow.style.display = 'flex';
+          navRow.style.gap = '8px';
+          navRow.style.marginTop = '8px';
+          if (state.sceneIdx > 0) {
+            const prev = document.createElement('button');
+            prev.className = 'ghost-btn';
+            prev.textContent = `← 上一章 (${state.sceneNames[state.sceneIdx - 1]})`;
+            prev.onclick = () => { state.sceneIdx--; renderAll(); };
+            navRow.appendChild(prev);
+          }
+          if (state.sceneIdx < state.sceneNames.length - 1) {
+            const nxt = document.createElement('button');
+            nxt.className = 'ghost-btn';
+            nxt.textContent = `下一章：${state.sceneNames[state.sceneIdx + 1]} →`;
+            nxt.onclick = () => { state.sceneIdx++; renderAll(); };
+            navRow.appendChild(nxt);
+          }
+          inner.appendChild(navRow);
+        }
+        inner.appendChild(buildRatingBar(it));
+        slide.appendChild(inner);
+        track.appendChild(slide);
+      });
+      stage.appendChild(track);
+
+      requestAnimationFrame(() => {
+        track.scrollTo({ left: state.activeIdx * track.clientWidth, behavior: 'instant' });
+      });
+
+      let scrollTimer = null;
+      track.addEventListener('scroll', () => {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          const idx = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+          if (idx !== state.activeIdx && idx >= 0 && idx < state.items.length) {
+            state.activeIdx = idx;
+            closeSheet();
+            updatePillHighlight();
+          }
+        }, 60);
+      }, { passive: true });
+    }
+
+    function populatePkSelects() {
+      ['pkLeft', 'pkRight'].forEach((selId, i) => {
+        const sel = document.getElementById(selId);
+        sel.innerHTML = '';
+        state.items.forEach(it => {
+          const opt = document.createElement('option');
+          opt.value = it.id;
+          opt.textContent = labelOf(it);
+          sel.appendChild(opt);
+        });
+        const fallback = i === 0 ? (state.items[0] && state.items[0].id) : ((state.items[1] || state.items[0]) && (state.items[1] || state.items[0]).id);
+        const cur = i === 0 ? state.pkLeftId : state.pkRightId;
+        sel.value = state.items.some(x => x.id === cur) ? cur : (fallback || '');
+        sel.onchange = () => {
+          if (i === 0) state.pkLeftId = sel.value;
+          else state.pkRightId = sel.value;
+          renderStage();
+        };
+      });
+    }
+
+    async function saveMarks() {
+      try { localStorage.setItem(LS_MARKS_KEY, JSON.stringify(state.marks)); } catch (e) {}
+      if (!state.isStaticMode) {
+        try {
+          await fetch('/api/marks', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(state.marks)
+          });
+        } catch (e) {}
+      }
+    }
+
+    function openSheet(itemId, paraIdx, el) {
+      document.querySelectorAll('.para.selected').forEach(n => n.classList.remove('selected'));
+      el.classList.add('selected');
+      const key = `${itemId}:${paraIdx}`;
+      state.selectedPara = { itemId, paraIdx, key };
+      const curStatus = (state.marks.paraMarks || {})[key] || '';
+      document.getElementById('markBadBtn').classList.toggle('bad-active', curStatus === 'bad');
+      document.getElementById('markGoodBtn').classList.toggle('good-active', curStatus === 'good');
+      document.getElementById('noteInput').value = (state.marks.notes || {})[key] || '';
+      document.getElementById('paraSheet').classList.add('open');
+    }
+
+    function closeSheet() {
+      state.selectedPara = null;
+      document.querySelectorAll('.para.selected').forEach(n => n.classList.remove('selected'));
+      document.getElementById('paraSheet').classList.remove('open');
+    }
+
+    function applyParaMark(kind, extraNote) {
+      if (!state.selectedPara) return;
+      const { key } = state.selectedPara;
+      state.marks.paraMarks = state.marks.paraMarks || {};
+      state.marks.notes = state.marks.notes || {};
+      if (kind === 'clear') {
+        delete state.marks.paraMarks[key];
+        delete state.marks.notes[key];
+      } else {
+        state.marks.paraMarks[key] = kind;
+        if (extraNote) {
+          const prev = state.marks.notes[key] || '';
+          state.marks.notes[key] = prev ? (prev.includes(extraNote) ? prev : prev + ' · ' + extraNote) : extraNote;
+          document.getElementById('noteInput').value = state.marks.notes[key];
+        }
+      }
+      saveMarks();
+      refreshSelectedDom();
+    }
+
+    function refreshSelectedDom() {
+      if (!state.selectedPara) return;
+      const { key } = state.selectedPara;
+      const status = (state.marks.paraMarks || {})[key] || '';
+      const note = (state.marks.notes || {})[key] || '';
+      document.getElementById('markBadBtn').classList.toggle('bad-active', status === 'bad');
+      document.getElementById('markGoodBtn').classList.toggle('good-active', status === 'good');
+      document.querySelectorAll(`.para[data-key="${key}"]`).forEach(el => {
+        el.classList.remove('bad', 'good');
+        if (status) el.classList.add(status);
+        let sp = el.querySelector('.para-note');
+        if (note) {
+          if (!sp) { sp = document.createElement('span'); sp.className = 'para-note'; el.appendChild(sp); }
+          sp.textContent = '批注：' + note;
+        } else if (sp) { sp.remove(); }
+      });
+    }
+
+    function renderPromptModal() {
+      const seg = document.getElementById('promptTabSeg');
+      seg.innerHTML = '';
+      state.prompts.forEach((p, idx) => {
+        const b = document.createElement('button');
+        b.className = idx === state.activePromptIdx ? 'active' : '';
+        b.textContent = p.name;
+        b.onclick = () => { state.activePromptIdx = idx; renderPromptModal(); };
+        seg.appendChild(b);
+      });
+      const cur = state.prompts[state.activePromptIdx];
+      document.getElementById('promptPreview').textContent = cur ? cur.instruction : '暂无提示词';
+    }
+
+    async function copyToClip(txt, btnEl, okLabel) {
+      const old = btnEl.textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      btnEl.textContent = okLabel || '已复制 ✓';
+      setTimeout(() => { btnEl.textContent = old; }, 1600);
+    }
+
+    function renderAll() {
+      renderSceneBar();
+      populatePkSelects();
+      renderStage();
+      renderPills();
+      const activeTab = document.querySelector('#sceneBar .scene-tab.active');
+      if (activeTab) activeTab.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+
+    document.querySelectorAll('#modeSeg button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#modeSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.mode = btn.dataset.mode;
+        closeSheet();
+        renderAll();
+      };
+    });
+
+    document.querySelectorAll('#pkLayoutSeg button').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.layout === state.pkLayout);
+      btn.onclick = () => {
+        document.querySelectorAll('#pkLayoutSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.pkLayout = btn.dataset.layout;
+        renderStage();
+      };
+    });
+
+    document.getElementById('revealBtn').onclick = (e) => {
+      state.revealModel = !state.revealModel;
+      e.target.textContent = state.revealModel ? '隐藏方案' : '显示方案';
+      renderAll();
+    };
+    document.getElementById('fontBtn').onclick = () => {
+      state.fontStep = (state.fontStep + 1) % state.fontSizes.length;
+      document.documentElement.style.setProperty('--font-size', state.fontSizes[state.fontStep] + 'px');
+    };
+    document.getElementById('themeBtn').onclick = (e) => {
+      document.documentElement.classList.toggle('dark');
+      e.target.textContent = document.documentElement.classList.contains('dark') ? '日间' : '夜间';
+    };
+    document.getElementById('promptBtn').onclick = () => {
+      renderPromptModal();
+      document.getElementById('promptModal').classList.add('open');
+    };
+    document.getElementById('copyInstOnlyBtn').onclick = (e) => {
+      const cur = state.prompts[state.activePromptIdx];
+      if (cur) copyToClip(cur.instruction, e.target, '已复制指令 ✓');
+    };
+    document.getElementById('copyFullPromptBtn').onclick = (e) => {
+      const cur = state.prompts[state.activePromptIdx];
+      if (cur) copyToClip(cur.fullText, e.target, '已复制完整提示词 ✓');
+    };
+    document.getElementById('exportBtn').onclick = (e) => {
+      const report = {
+        ratings: state.marks.ratings || {},
+        items: state.items.map(it => ({
+          id: it.id, model: it.model, charCount: it.charCount,
+          sceneCharCounts: it.sceneCharCounts, stats: countStats(it.id)
+        })),
+        marksDetail: Object.entries(state.marks.paraMarks || {}).map(([k, kind]) => {
+          const [id, pIdx] = k.split(':');
+          const it = state.items.find(x => x.id === id);
+          const p = it && it.paragraphs.find(x => String(x.idx) === String(pIdx));
+          return { key: k, kind, note: (state.marks.notes || {})[k] || '', text: p ? p.text : '' };
+        })
+      };
+      copyToClip(JSON.stringify(report, null, 2), e.target, '已复制批注 ✓');
+    };
+
+    document.getElementById('addBtn').onclick = () => document.getElementById('addModal').classList.add('open');
+    document.getElementById('saveNewBtn').onclick = async () => {
+      const code = document.getElementById('newCode').value.trim().replace(/[^A-Za-z0-9_\u4e00-\u9fa5\-]/g, '').slice(0, 16);
+      const label = document.getElementById('newLabel').value.trim().slice(0, 80);
+      const text = document.getElementById('newText').value.trim();
+      if (!code || !text) return;
+
+      if (!state.isStaticMode) {
+        const res = await fetch('/api/add', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code, label, text })
+        });
+        if (res.ok) {
+          document.getElementById('addModal').classList.remove('open');
+          document.getElementById('newCode').value = '';
+          document.getElementById('newLabel').value = '';
+          document.getElementById('newText').value = '';
+          await init();
+          const newIdx = state.items.findIndex(x => x.id === code);
+          if (newIdx >= 0) { state.activeIdx = newIdx; renderAll(); }
+          return;
+        }
+      }
+      // Static fallback (e.g., GitHub Pages)
+      const extras = JSON.parse(localStorage.getItem(LS_EXTRA_KEY) || '{}');
+      extras[code] = { code, label, text };
+      localStorage.setItem(LS_EXTRA_KEY, JSON.stringify(extras));
+      document.getElementById('addModal').classList.remove('open');
+      document.getElementById('newCode').value = '';
+      document.getElementById('newLabel').value = '';
+      document.getElementById('newText').value = '';
+      await init();
+    };
+
+    document.getElementById('markBadBtn').onclick = () => applyParaMark('bad');
+    document.getElementById('markGoodBtn').onclick = () => applyParaMark('good');
+    document.getElementById('clearMarkBtn').onclick = () => applyParaMark('clear');
+    document.getElementById('closeSheetBtn').onclick = closeSheet;
+    document.querySelectorAll('#quickReasons button').forEach(b => {
+      b.onclick = () => applyParaMark(b.dataset.kind || 'bad', b.dataset.reason);
+    });
+    document.getElementById('noteInput').oninput = (e) => {
+      if (!state.selectedPara) return;
+      const { key } = state.selectedPara;
+      state.marks.notes = state.marks.notes || {};
+      state.marks.paraMarks = state.marks.paraMarks || {};
+      state.marks.notes[key] = e.target.value;
+      if (!state.marks.paraMarks[key] && e.target.value.trim()) state.marks.paraMarks[key] = 'bad';
+      saveMarks();
+      refreshSelectedDom();
+    };
+
+    async function init() {
+      let data = null;
+      if (window.__STATIC_DATA__) {
+        state.isStaticMode = true;
+        data = JSON.parse(JSON.stringify(window.__STATIC_DATA__));
+      } else {
+        const res = await fetch('/api/data');
+        data = await res.json();
+      }
+      state.sceneNames = data.sceneNames || [];
+      state.items = data.items || [];
+      state.prompts = data.prompts || [];
+      const serverMarks = data.marks || { ratings: {}, paraMarks: {}, notes: {} };
+      const hasServerMarks = Object.keys(serverMarks.paraMarks || {}).length > 0 || Object.keys(serverMarks.ratings || {}).length > 0;
+      if (hasServerMarks) {
+        state.marks = serverMarks;
+      } else {
+        try {
+          const ls = JSON.parse(localStorage.getItem(LS_MARKS_KEY) || 'null');
+          state.marks = ls || serverMarks;
+        } catch (e) { state.marks = serverMarks; }
+      }
+      if (state.isStaticMode) {
+        const extras = JSON.parse(localStorage.getItem(LS_EXTRA_KEY) || '{}');
+        for (const ex of Object.values(extras)) {
+          const parsed = clientSplitChapters(ex.code, ex.label, ex.text);
+          while (state.sceneNames.length < parsed.scenes.length) {
+            state.sceneNames.push(`第${state.sceneNames.length + 1}章`);
+          }
+          const idx = state.items.findIndex(x => x.id === ex.code);
+          if (idx >= 0) state.items[idx] = parsed;
+          else state.items.push(parsed);
+        }
+      }
+      document.getElementById('themeBtn').textContent = document.documentElement.classList.contains('dark') ? '日间' : '夜间';
+      renderAll();
+    }
+    init();
+  </script>
+</body>
+</html>
